@@ -142,7 +142,7 @@ if(!available.available) throw new Error("Ce pseudo est déjà utilisé. Choisis
       msg.textContent="Compte envoyé ! Si Netlify demande une confirmation, ouvrez le lien reçu par e-mail puis connectez-vous.";
       if(user && user.token){closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;loadMyProfile();}
     }else{
-      user=await identity.login(email,password);
+      user=await identity.gotrue.login(email,password);
       closeAuth();document.getElementById("member-area").classList.remove("hidden");
       document.getElementById("member-status").textContent="Connecté : "+email;loadMyProfile();
     }
