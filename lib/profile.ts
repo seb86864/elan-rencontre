@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { profiles, type Profile } from "../db/schema.js";
 
-export const PSEUDO_RE = /^[a-zA-Z0-9_]{3,20}$/;
+export const PSEUDO_RE = /^[a-zA-Z0-9._-]{3,20}$/;
 
 export const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
