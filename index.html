@@ -138,7 +138,7 @@ const check=await fetch("/api/pseudo?pseudo="+encodeURIComponent(pseudo));
 if(!check.ok) throw new Error("Vérification du pseudo impossible. Vérifiez le déploiement des fonctions Netlify.");
 const available=await check.json();
 if(!available.available) throw new Error("Ce pseudo est déjà utilisé. Choisissez-en un autre.");
-      user=await identity.signup(email,password,{pseudo,age:String(age),city});
+      user=await identity.gotrue.signup(email,password,{data:{pseudo,age:String(age),city}});
       msg.textContent="Compte envoyé ! Si Netlify demande une confirmation, ouvrez le lien reçu par e-mail puis connectez-vous.";
       if(user && user.token){closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;loadMyProfile();}
     }else{
