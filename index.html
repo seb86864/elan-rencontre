@@ -146,7 +146,11 @@ if(!available.available) throw new Error("Ce pseudo est déjà utilisé. Choisis
       closeAuth();document.getElementById("member-area").classList.remove("hidden");
       document.getElementById("member-status").textContent="Connecté : "+email;loadMyProfile();
     }
-  }catch(err){msg.textContent=err.message||"Erreur lors de l’inscription ou de la connexion."}
+ }catch(err){
+  console.error("Erreur complète Identity :", err);
+  msg.textContent = err.message || err.msg || err.error_description || JSON.stringify(err) || "Erreur inconnue";
+  if(err.status) msg.textContent += " (HTTP "+err.status+")";
+}
   finally{button.disabled=false}
 });
 if(identity){
