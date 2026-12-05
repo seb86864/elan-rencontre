@@ -12,3 +12,4 @@ CREATE TABLE "profiles" (
 
 CREATE UNIQUE INDEX "profiles_pseudo_lower_idx"
 ON "profiles" (lower("pseudo"));
+--> statement-breakpoint
