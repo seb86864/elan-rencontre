@@ -21,16 +21,13 @@ main{max-width:1100px;margin:auto;padding:20px 18px 50px}.sectionhead{display:fl
 .article-art{height:140px;background:linear-gradient(135deg,#c4b5fd,#f9a8d4);display:grid;place-items:center;font-size:50px}
 .article h3{font-size:18px}.article p{color:var(--muted);line-height:1.5}.article a{color:var(--violet);font-weight:750;text-decoration:none}
 .banner{margin:24px 0;background:#21113d;color:white;border-radius:20px;padding:25px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.banner h2{margin:0 0 8px}.banner p{margin:0;color:#ddd2f0}
-footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px;line-height:2}
 .hidden{display:none}.notice{font-size:12px;color:#7c7488;margin-top:12px}
 @media(max-width:600px){header{padding:18px}.hero{margin-top:24px}.banner{padding:20px}}
 .banner-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .support-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;background:linear-gradient(120deg,#7c3aed,#db2777);color:#fff;font-weight:800;font-size:15px;text-decoration:none;letter-spacing:.2px;box-shadow:0 8px 22px #db277740;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
-.support-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px #db277759;filter:brightness(1.06)}
-.support-btn:active{transform:translateY(0)}
-.support-btn:focus-visible{outline:3px solid #f9a8d4;outline-offset:3px}
-.support{max-width:1100px;margin:0 auto;padding:0 18px 10px}
-.support-card{background:linear-gradient(135deg,#f3e8ff,#fce7f3);border:1px solid #eeeaf5;border-radius:20px;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.support-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px #db277759;filter:brightness(1.06)}.support-btn:active{transform:translateY(0)}.support-btn:focus-visible{outline:3px solid #f9a8d4;outline-offset:3px}
+.support{max-width:1100px;margin:0 auto;padding:0 18px 10px}.support-card{background:linear-gradient(135deg,#f3e8ff,#fce7f3);border:1px solid #eeeaf5;border-radius:20px;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .support-card h2{margin:0 0 6px;font-size:21px}.support-card p{margin:0;color:var(--muted)}
 @media(max-width:600px){.banner-actions,.support-btn{width:100%}.banner-actions .btn{width:100%}.support-card{padding:20px;text-align:center;justify-content:center}}
 </style>
@@ -48,9 +45,9 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 <section id="rencontres">
  <div class="sectionhead"><div><h2>Profils à découvrir</h2><p>Exemples de profils pour la maquette — pas de vrais membres.</p></div></div>
  <div class="grid">
-  <article class="card"><div class="profile-art">🌻</div><div class="cardbody"><h3>Camille, 29 ans</h3><div class="muted">Lille · Nature, cuisine, voyages</div><span class="pill">Sorties</span><span class="pill">Culture</span><div class="actions"><button class="btn primary" onclick="like('Camille')">♥ J’aime</button><button class="btn soft" onclick="alert('La messagerie sera activée avec un backend et de vrais comptes.')">Message</button></div></div></article>
-  <article class="card"><div class="profile-art">🎸</div><div class="cardbody"><h3>Alex, 34 ans</h3><div class="muted">Arras · Musique, randonnée, cinéma</div><span class="pill">Musique</span><span class="pill">Balades</span><div class="actions"><button class="btn primary" onclick="like('Alex')">♥ J’aime</button><button class="btn soft" onclick="alert('La messagerie sera activée avec un backend et de vrais comptes.')">Message</button></div></div></article>
-  <article class="card"><div class="profile-art">📚</div><div class="cardbody"><h3>Sarah, 31 ans</h3><div class="muted">Lens · Lecture, sport, brunch</div><span class="pill">Lecture</span><span class="pill">Sport</span><div class="actions"><button class="btn primary" onclick="like('Sarah')">♥ J’aime</button><button class="btn soft" onclick="alert('La messagerie sera activée avec un backend et de vrais comptes.')">Message</button></div></div></article>
+  <article class="card"><div class="profile-art">🌻</div><div class="cardbody"><h3>Camille, 29 ans</h3><div class="muted">Lille · Nature, cuisine, voyages</div><span class="pill">Sorties</span><span class="pill">Culture</span><div class="actions"><button class="btn primary" onclick="like('Camille')">♥ J’aime</button><button class="btn soft" onclick="alert('La messagerie sera activée avec un backend et de vrais comptes.')">Message</button></div><p class="notice"><a href="mailto:seb_chollet@hotmail.fr?subject=Signalement%20profil%20ou%20contenu%20-%20%C3%89lan%20Rencontre&body=Je%20souhaite%20signaler%20un%20profil%20ou%20contenu.%0AURL%20ou%20pseudo%20concern%C3%A9%3A%0AMotif%20du%20signalement%3A%0AJe%20confirme%20que%20ce%20signalement%20est%20fait%20de%20bonne%20foi.">Signaler ce profil ou contenu</a></p></div></article>
+  <article class="card"><div class="profile-art">🎸</div><div class="cardbody"><h3>Alex, 34 ans</h3><div class="muted">Arras · Musique, randonnée, cinéma</div><span class="pill">Musique</span><span class="pill">Balades</span><div class="actions"><button class="btn primary" onclick="like('Alex')">♥ J’aime</button><button class="btn soft" onclick="alert('La messagerie sera activée avec un backend et de vrais comptes.')">Message</button></div><p class="notice"><a href="mailto:seb_chollet@hotmail.fr?subject=Signalement%20profil%20ou%20contenu%20-%20%C3%89lan%20Rencontre&body=Je%20souhaite%20signaler%20un%20profil%20ou%20contenu.%0AURL%20ou%20pseudo%20concern%C3%A9%3A%0AMotif%20du%20signalement%3A%0AJe%20confirme%20que%20ce%20signalement%20est%20fait%20de%20bonne%20foi.">Signaler ce profil ou contenu</a></p></div></article>
+  <article class="card"><div class="profile-art">📚</div><div class="cardbody"><h3>Sarah, 31 ans</h3><div class="muted">Lens · Lecture, sport, brunch</div><span class="pill">Lecture</span><span class="pill">Sport</span><div class="actions"><button class="btn primary" onclick="like('Sarah')">♥ J’aime</button><button class="btn soft" onclick="alert('La messagerie sera activée avec un backend et de vrais comptes.')">Message</button></div><p class="notice"><a href="mailto:seb_chollet@hotmail.fr?subject=Signalement%20profil%20ou%20contenu%20-%20%C3%89lan%20Rencontre&body=Je%20souhaite%20signaler%20un%20profil%20ou%20contenu.%0AURL%20ou%20pseudo%20concern%C3%A9%3A%0AMotif%20du%20signalement%3A%0AJe%20confirme%20que%20ce%20signalement%20est%20fait%20de%20bonne%20foi.">Signaler ce profil ou contenu</a></p></div></article>
  </div>
 </section>
 <section id="decouvertes">
@@ -69,7 +66,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 <section class="support" id="soutenir">
  <div class="support-card"><div><h2>Vous aimez Élan ?</h2><p>Aidez-nous à faire grandir la communauté.</p></div><a class="support-btn" href="https://paypal.me/ElanRencontres" target="_blank" rel="noopener noreferrer">Soutenir Élan ❤️</a></div>
 </section>
-<footer>Élan ♥ · Rencontres et découvertes<br><a href="/cgu.html">Conditions générales d’utilisation (CGU)</a> · <a href="mailto:seb_chollet@hotmail.fr">Contact</a></footer>
+<footer>Élan ♥ · Rencontres et découvertes<br><a href="/cgu.html">Conditions générales d’utilisation (CGU)</a> · <a href="/pua.html">Politique d’utilisation acceptable</a> · <a href="/verification-profils.html">Vérification et sécurité des profils</a> · <a href="mailto:seb_chollet@hotmail.fr?subject=Signalement%20profil%20ou%20contenu%20-%20%C3%89lan%20Rencontre">Signaler un profil, une photo ou un contenu</a> · <a href="mailto:seb_chollet@hotmail.fr">Contact</a></footer>
 <div id="auth-overlay" class="hidden" style="position:fixed;inset:0;background:#1f123dcc;z-index:20;display:none;align-items:center;justify-content:center;padding:18px">
  <div class="card" style="width:min(100%,480px);padding:24px;position:relative"><button onclick="closeAuth()" style="position:absolute;right:15px;top:15px;border:0;background:#f3e8ff;border-radius:20px;padding:8px 12px">Fermer ✕</button><h2 id="auth-title">Créer un compte</h2><p class="muted">Élan Rencontre est réservé aux personnes majeures (18 ans et plus).</p>
  <form id="auth-form"><label>Email<br><input id="auth-email" type="email" required autocomplete="email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Mot de passe (8 caractères minimum)<br><input id="auth-password" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label>
@@ -82,81 +79,14 @@ const identity = window.netlifyIdentity;
 function showSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 function like(name){alert('Vous aimez le profil de '+name+' ! Cette interaction est une démonstration locale.')}
 function readArticle(title){alert(title+'\\n\\nLa version de démonstration présente les sujets. Des articles complets et originaux seront ajoutés avant publication.')}
-function openAuth(mode){
-  authMode = mode || "signup";
-  const overlay=document.getElementById("auth-overlay");
-  overlay.style.display="flex"; overlay.classList.remove("hidden");
-  updateAuthForm();
-}
+function openAuth(mode){authMode=mode||"signup";const overlay=document.getElementById("auth-overlay");overlay.style.display="flex";overlay.classList.remove("hidden");updateAuthForm()}
 function closeAuth(){document.getElementById("auth-overlay").style.display="none"}
 function switchAuth(){authMode=authMode==="signup"?"login":"signup";updateAuthForm()}
-function updateAuthForm(){
-  const signup=authMode==="signup";
-  document.getElementById("auth-title").textContent=signup?"Créer un compte":"Connexion";
-  document.getElementById("signup-fields").style.display=signup?"block":"none";
-  ["auth-pseudo","auth-age","auth-city","auth-adult-confirm"].forEach(id=>document.getElementById(id).required=signup);
-  document.getElementById("auth-password").autocomplete=signup?"new-password":"current-password";
-  document.getElementById("auth-submit").textContent=signup?"Créer mon compte":"Se connecter";
-  document.getElementById("auth-switch").textContent=signup?"Déjà un compte ? Se connecter":"Pas encore de compte ? S’inscrire";
-  document.getElementById("auth-message").textContent="";
-}
-async function loadMyProfile(){
-  const box=document.getElementById("my-profile");
-  box.textContent="Chargement du profil…";
-  try{
-    const response=await fetch("/api/profile",{headers:{"Accept":"application/json"}});
-    const data=await response.json();
-    if(!response.ok) throw new Error(data.error||"Impossible de charger le profil.");
-    if(!data.profile){box.textContent="Votre profil n’est pas encore créé. Les données saisies à l’inscription seront reprises si elles sont valides.";return}
-    const profile=data.profile;
-    box.textContent=profile.pseudo+" · "+profile.age+" ans · "+profile.city+" — "+(profile.bio||"Pas encore de description.");
-  }catch(e){box.textContent=e.message+" Vérifiez que les fonctions Netlify et la base de données sont activées."}
-}
-async function logout(){
-  try{await identity.logout();document.getElementById("member-area").classList.add("hidden");alert("Vous êtes déconnecté.");}
-  catch(e){alert(e.message||"Déconnexion impossible.");}
-}
-document.getElementById("auth-form").addEventListener("submit",async function(e){
-  e.preventDefault();
-  const msg=document.getElementById("auth-message"),button=document.getElementById("auth-submit");
-  const email=document.getElementById("auth-email").value.trim();
-  const password=document.getElementById("auth-password").value;
-  button.disabled=true;msg.textContent="Traitement en cours…";
-  try{
-    if(!identity) throw new Error("Le service d’authentification Netlify ne se charge pas. Rechargez la page.");
-    let user;
-    if(authMode==="signup"){
-      const pseudo=document.getElementById("auth-pseudo").value.trim();
-      const age=Number(document.getElementById("auth-age").value);
-      const city=document.getElementById("auth-city").value.trim();
-      if(pseudo.length<3||pseudo.length>20) throw new Error("Le pseudo doit contenir 3 à 20 caractères.");
-      if(!Number.isInteger(age)||age<18||age>99) throw new Error("Élan est réservé aux personnes majeures (18 à 99 ans).");
-      if(city.length<2) throw new Error("Indiquez votre ville.");\n      if(!document.getElementById("auth-adult-confirm").checked) throw new Error("Confirmez que vous avez au moins 18 ans et que vos informations sont exactes.");
-      if(!/^[a-zA-Z0-9._-]{3,20}$/.test(pseudo))
-  throw new Error("Pseudo invalide. Utilisez 3 à 20 lettres, chiffres, point, tiret ou souligné.");
-const check=await fetch("/api/pseudo?pseudo="+encodeURIComponent(pseudo));
-if(!check.ok) throw new Error("Vérification du pseudo impossible. Vérifiez le déploiement des fonctions Netlify.");
-const available=await check.json();
-if(!available.available) throw new Error("Ce pseudo est déjà utilisé. Choisissez-en un autre.");
-      user=await identity.gotrue.signup(email,password,{data:{pseudo,age:String(age),city}});
-      msg.textContent="Compte envoyé ! Si Netlify demande une confirmation, ouvrez le lien reçu par e-mail puis connectez-vous.";
-      if(user && user.token){closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;loadMyProfile();}
-    }else{
-      user=await identity.gotrue.login(email,password);
-      closeAuth();document.getElementById("member-area").classList.remove("hidden");
-      document.getElementById("member-status").textContent="Connecté : "+email;loadMyProfile();
-    }
- }catch(err){
-  console.error("Erreur complète Identity :", err);
-  msg.textContent = err.message || err.msg || err.error_description || JSON.stringify(err) || "Erreur inconnue";
-  if(err.status) msg.textContent += " (HTTP "+err.status+")";
-}
-  finally{button.disabled=false}
-});
-if(identity){
- identity.on("init",user=>{if(user){document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+(user.email||"membre");}});
- identity.on("logout",()=>document.getElementById("member-area").classList.add("hidden"));
-}
+function updateAuthForm(){const signup=authMode==="signup";document.getElementById("auth-title").textContent=signup?"Créer un compte":"Connexion";document.getElementById("signup-fields").style.display=signup?"block":"none";["auth-pseudo","auth-age","auth-city","auth-adult-confirm"].forEach(id=>document.getElementById(id).required=signup);document.getElementById("auth-password").autocomplete=signup?"new-password":"current-password";document.getElementById("auth-submit").textContent=signup?"Créer mon compte":"Se connecter";document.getElementById("auth-switch").textContent=signup?"Déjà un compte ? Se connecter":"Pas encore de compte ? S’inscrire";document.getElementById("auth-message").textContent=""}
+async function loadMyProfile(){const box=document.getElementById("my-profile");box.textContent="Chargement du profil…";try{const response=await fetch("/api/profile",{headers:{"Accept":"application/json"}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Impossible de charger le profil.");if(!data.profile){box.textContent="Votre profil n’est pas encore créé. Les données saisies à l’inscription seront reprises si elles sont valides.";return}const profile=data.profile;box.textContent=profile.pseudo+" · "+profile.age+" ans · "+profile.city+" — "+(profile.bio||"Pas encore de description.")}catch(e){box.textContent=e.message+" Vérifiez que les fonctions Netlify et la base de données sont activées."}}
+async function logout(){try{await identity.logout();document.getElementById("member-area").classList.add("hidden");alert("Vous êtes déconnecté.")}catch(e){alert(e.message||"Déconnexion impossible.")}}
+document.getElementById("auth-form").addEventListener("submit",async function(e){e.preventDefault();const msg=document.getElementById("auth-message"),button=document.getElementById("auth-submit");const email=document.getElementById("auth-email").value.trim();const password=document.getElementById("auth-password").value;button.disabled=true;msg.textContent="Traitement en cours…";try{if(!identity)throw new Error("Le service d’authentification Netlify ne se charge pas. Rechargez la page.");let user;if(authMode==="signup"){const pseudo=document.getElementById("auth-pseudo").value.trim();const age=Number(document.getElementById("auth-age").value);const city=document.getElementById("auth-city").value.trim();if(pseudo.length<3||pseudo.length>20)throw new Error("Le pseudo doit contenir 3 à 20 caractères.");if(!Number.isInteger(age)||age<18||age>99)throw new Error("Élan est réservé aux personnes majeures (18 à 99 ans).");if(city.length<2)throw new Error("Indiquez votre ville.");if(!document.getElementById("auth-adult-confirm").checked)throw new Error("Confirmez que vous avez au moins 18 ans et que vos informations sont exactes.");if(!/^[a-zA-Z0-9._-]{3,20}$/.test(pseudo))throw new Error("Pseudo invalide. Utilisez 3 à 20 lettres, chiffres, point, tiret ou souligné.");const check=await fetch("/api/pseudo?pseudo="+encodeURIComponent(pseudo));if(!check.ok)throw new Error("Vérification du pseudo impossible. Vérifiez le déploiement des fonctions Netlify.");const available=await check.json();if(!available.available)throw new Error("Ce pseudo est déjà utilisé. Choisissez-en un autre.");user=await identity.gotrue.signup(email,password,{data:{pseudo,age:String(age),city}});msg.textContent="Compte envoyé ! Si Netlify demande une confirmation, ouvrez le lien reçu par e-mail puis connectez-vous.";if(user&&user.token){closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;loadMyProfile()}}else{user=await identity.gotrue.login(email,password);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;loadMyProfile()}}catch(err){console.error("Erreur complète Identity :",err);msg.textContent=err.message||err.msg||err.error_description||JSON.stringify(err)||"Erreur inconnue";if(err.status)msg.textContent+=" (HTTP "+err.status+")"}finally{button.disabled=false}});
+if(identity){identity.on("init",user=>{if(user){document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+(user.email||"membre")}});identity.on("logout",()=>document.getElementById("member-area").classList.add("hidden"))}
 </script>
 </body>
 </html>
