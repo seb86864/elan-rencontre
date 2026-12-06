@@ -122,6 +122,14 @@ async function loadMyProfile(){
   box.textContent=data.pseudo+" · "+data.age+" ans · "+data.city+" — "+(data.bio||"Pas encore de description.")+(data.interests?.length?" · "+data.interests.join(", "):"");document.getElementById("profile-bio").value=data.bio||"";document.getElementById("profile-interests").value=(data.interests||[]).join(", ");
  }catch(e){box.textContent=e.message||"Impossible de charger le profil."}
 }
+async function likeProfile(profileId,pseudo){
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous pour envoyer un J’aime.");
+  const {error}=await supabase.from("likes").insert({from_user:user.id,to_user:profileId});
+  if(error?.code==="23505"){alert("Vous avez déjà aimé ce profil.");return}
+  if(error)throw error;alert("J’aime envoyé à "+pseudo+" 💜");
+ }catch(e){alert(e.message||"Impossible d’envoyer le J’aime. Vérifiez que le script SQL a bien été exécuté.")}
+}
 async function loadMembers(){
  const grid=document.getElementById("members-grid"),msg=document.getElementById("members-message");grid.innerHTML="";msg.textContent="Chargement des membres…";
  try{
@@ -130,7 +138,7 @@ async function loadMembers(){
   if(error)throw error;
   if(!data?.length){msg.textContent="Aucun autre profil pour le moment. Invitez des membres à rejoindre Élan.";return}
   msg.textContent=data.length+" profil(s) affiché(s).";
-  grid.innerHTML=data.map(p=>'<article class="card"><div class="profile-art">💜</div><div class="cardbody"><h3>'+escapeHtml(p.pseudo)+', '+p.age+' ans</h3><div class="muted">'+escapeHtml(p.city||"Ville non renseignée")+'</div><p>'+escapeHtml(p.bio||"Pas encore de description.")+'</p><div>'+((p.interests||[]).map(i=>'<span class="pill">'+escapeHtml(i)+'</span>').join(""))+'</div><div class="actions"><button class="btn primary" onclick="alert(\'La fonction J’aime sera activée dans la prochaine étape.\')">♥ J’aime</button><button class="btn soft" onclick="alert(\'La messagerie privée sera ajoutée ensuite.\')">Message</button></div></div></article>').join("");
+  grid.innerHTML=data.map(p=>'<article class="card"><div class="profile-art">💜</div><div class="cardbody"><h3>'+escapeHtml(p.pseudo)+', '+p.age+' ans</h3><div class="muted">'+escapeHtml(p.city||"Ville non renseignée")+'</div><p>'+escapeHtml(p.bio||"Pas encore de description.")+'</p><div>'+((p.interests||[]).map(i=>'<span class="pill">'+escapeHtml(i)+'</span>').join(""))+'</div><div class="actions"><button class="btn primary" onclick="likeProfile(\'' + p.id + '\',\'' + escapeHtml(p.pseudo) + '\')">♥ J’aime</button><button class="btn soft" onclick="alert(\'La messagerie privée sera ajoutée ensuite.\')">Message</button></div></div></article>').join("");
  }catch(e){msg.textContent=e.message||"Erreur de chargement des profils."}
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
