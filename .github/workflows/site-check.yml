@@ -1,0 +1,34 @@
+name: Check Élan static site
+on:
+  push:
+    branches: [main, supabase-free-migration]
+  pull_request:
+    branches: [main]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, flags=re.S|re.I)
+          inline = [s for s in scripts if s.strip()]
+          Path("/tmp/elan-inline.js").write_text("\\n".join(inline), encoding="utf-8")
+          print(f"Extracted {len(inline)} inline script(s)")
+          PY
+          node --check /tmp/elan-inline.js
+      - name: Check required project files
+        run: |
+          test -f index.html
+          test -f supabase-setup.sql
+          grep -q "supabase.auth.signUp" index.html
+          grep -q "supabase.auth.signInWithPassword" index.html
+          grep -q "create table if not exists public.profiles" supabase-setup.sql
+          grep -q "create table if not exists public.messages" supabase-setup.sql
