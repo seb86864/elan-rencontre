@@ -75,7 +75,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
  <div class="card" style="width:min(100%,480px);padding:24px;position:relative"><button onclick="closeAuth()" style="position:absolute;right:15px;top:15px;border:0;background:#f3e8ff;border-radius:20px;padding:8px 12px">Fermer ✕</button><h2 id="auth-title">Créer un compte</h2><p class="muted">Élan Rencontre est réservé aux personnes majeures (18 ans et plus).</p>
  <form id="auth-form"><label>Email<br><input id="auth-email" type="email" required autocomplete="email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Mot de passe (8 caractères minimum)<br><input id="auth-password" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label>
  <div id="signup-fields"><label>Pseudo (3 à 20 caractères)<br><input id="auth-pseudo" maxlength="20" pattern="[A-Za-zÀ-ÿ0-9_.-]{3,20}" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Âge<br><input id="auth-age" type="number" min="18" max="120" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Ville<br><input id="auth-city" maxlength="80" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label></div>
- <button class="btn primary full" id="auth-submit" type="submit">Créer mon compte</button><p id="auth-message" role="status" class="notice"></p></form><button class="btn soft full" style="margin-top:10px" onclick="switchAuth()" id="auth-switch">Déjà un compte ? Se connecter</button></div></div>
+ <button class="btn primary full" id="auth-submit" type="submit">Créer mon compte</button><p id="auth-message" role="status" class="notice"></p></form><button class="btn soft full" style="margin-top:10px" onclick="switchAuth()" id="auth-switch">Déjà un compte ? Se connecter</button><button class="btn soft full hidden" style="margin-top:8px" onclick="resetPassword()" id="reset-password-button">Mot de passe oublié ?</button></div></div>
 <!-- Supabase JS: authentification et profils -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -103,8 +103,10 @@ function updateAuthForm(){
  document.getElementById("auth-password").autocomplete=signup?"new-password":"current-password";
  document.getElementById("auth-submit").textContent=signup?"Créer mon compte":"Se connecter";
  document.getElementById("auth-switch").textContent=signup?"Déjà un compte ? Se connecter":"Pas encore de compte ? S’inscrire";
+ document.getElementById("reset-password-button").classList.toggle("hidden",signup);
  document.getElementById("auth-message").textContent="";
 }
+async function resetPassword(){const msg=document.getElementById("auth-message");const email=document.getElementById("auth-email").value.trim();if(!email){msg.textContent="Saisissez votre adresse e-mail dans le champ Email.";return}try{if(!supabase)throw new Error("Configuration Supabase manquante.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});if(error)throw error;msg.textContent="Si cette adresse est associée à un compte, un e-mail de réinitialisation vient d’être envoyé. Vérifiez aussi vos courriers indésirables."}catch(e){msg.textContent=e.message||"Impossible de demander la réinitialisation."}}
 async function ensureProfile(user){
  const meta=user.user_metadata||{};
  if(!meta.pseudo||!meta.age) return;
