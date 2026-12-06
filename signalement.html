@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signaler un profil ou un contenu — Élan Rencontre</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 18px;line-height:1.6;color:#242033;background:#faf8ff}
+h1,h2{color:#6d28d9}form,.panel{background:white;border:1px solid #e7def5;border-radius:16px;padding:20px;margin:18px 0}
+label{display:block;font-weight:650;margin:12px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d8d1e2;border-radius:9px;font:inherit}textarea{min-height:130px}
+button{background:#6d28d9;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:750;cursor:pointer;margin-top:15px}
+.note{background:#fff4e5;border-left:4px solid #d88a20;padding:12px}
+a{color:#6d28d9}
+</style>
+</head><body>
+<p><a href="https://seb86864.github.io/elan-rencontre/">← Retour à Élan Rencontre</a></p>
+<h1>Signaler un profil, une photo ou un contenu</h1>
+<p>Vous pouvez signaler un faux profil, une usurpation d’identité, une photo ou un contenu intime diffusé sans consentement, un harcèlement, une escroquerie ou tout autre comportement contraire aux règles du site.</p>
+<div class="panel"><h2>Comment traiterons-nous le signalement ?</h2>
+<ol>
+<li>Le signalement est transmis à l’adresse de contact de l’éditeur.</li>
+<li>Nous examinons les éléments reçus et pouvons demander des précisions si nécessaire.</li>
+<li>Si une violation est constatée, des mesures peuvent être prises : retrait de contenu, restriction, suspension ou fermeture du compte, selon la gravité et le droit applicable.</li>
+<li>En cas de danger immédiat, contactez les services d’urgence. Les demandes des autorités compétentes sont examinées selon les obligations légales.</li>
+</ol>
+<p><strong>Ne joignez pas de pièce d’identité ni d’image intime dans ce formulaire.</strong> Fournissez plutôt un lien, un pseudonyme et une description, sans partager inutilement de données sensibles.</p></div>
+<form id="report-form">
+<label for="kind">Motif du signalement</label>
+<select id="kind" required><option value="">Choisir un motif</option><option>Faux profil / usurpation d’identité</option><option>Image intime diffusée sans consentement</option><option>Harcèlement / menace</option><option>Escroquerie / demande d’argent</option><option>Contenu illégal ou inapproprié</option><option>Autre problème de sécurité</option></select>
+<label for="profile">Pseudonyme ou lien du profil/contenu concerné</label>
+<input id="profile" maxlength="500" required>
+<label for="details">Description des faits (sans données sensibles inutiles)</label>
+<textarea id="details" maxlength="5000" required placeholder="Décrivez ce qui vous inquiète et quand vous l’avez constaté."></textarea>
+<label for="contact">Votre adresse e-mail (facultatif)</label>
+<input id="contact" type="email" maxlength="254">
+<p class="note">En cliquant sur « Préparer mon signalement », votre logiciel de messagerie s’ouvrira avec le signalement prérempli. Vous devrez l’envoyer vous-même. Cette page ne stocke ni ne transmet automatiquement les données et ne constitue pas un système de ticket interne.</p>
+<button type="submit">Préparer mon signalement par e-mail</button>
+</form>
+<p><strong>Contact :</strong> <a href="mailto:seb_chollet@hotmail.fr">seb_chollet@hotmail.fr</a></p>
+<p><em>Cette procédure est un canal de contact manuel. Elle ne garantit pas une surveillance en continu ni un délai de traitement. Avant l’ouverture commerciale, une organisation de modération, des délais et des procédures documentées doivent être établis et testés.</em></p>
+<script>
+document.getElementById('report-form').addEventListener('submit',function(e){
+e.preventDefault();
+const subject='Signalement Élan Rencontre — '+document.getElementById('kind').value;
+const body='Motif : '+document.getElementById('kind').value+'\nProfil ou contenu : '+document.getElementById('profile').value+'\nDescription : '+document.getElementById('details').value+'\nE-mail de contact : '+document.getElementById('contact').value;
+window.location.href='mailto:seb_chollet@hotmail.fr?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+});
+</script>
+</body></html>
