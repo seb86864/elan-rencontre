@@ -29,3 +29,8 @@ Dans **Authentication > URL Configuration**, mettre comme Site URL l'adresse du 
 ## Sécurité / limites
 La page utilise uniquement l'URL du projet et la clé publishable/anon de Supabase. Ne jamais intégrer une clé `service_role` dans le HTML public.
 Cette branche est un prototype fonctionnel à tester, pas encore un service prêt pour le public : photos de profil, modération/signalement/blocage, vérification d'âge, conditions d'utilisation, politique de confidentialité, conformité RGPD, anti-spam et paiement ne sont pas finalisés. Les profils d'accueil sont des exemples fictifs.
+
+
+## Photos de profil, blocage et signalement
+
+Après le script principal `supabase-setup.sql`, exécuter également `supabase-safety-photos.sql` dans le SQL Editor Supabase. Il configure le bucket public des avatars (JPG/PNG/WebP, 5 Mo maximum), limite l’envoi et la modification des photos au dossier propre à chaque compte, puis ajoute les tables sécurisées de blocage et de signalement. Le formulaire de profil permet désormais de choisir et envoyer une photo. Le signalement et le blocage sont préparés côté base de données mais leur interface utilisateur reste à construire.
