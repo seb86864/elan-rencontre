@@ -15,14 +15,11 @@ create table if not exists public.profiles (
 create unique index if not exists profiles_pseudo_lower_idx on public.profiles (lower(pseudo));
 alter table public.profiles enable row level security;
 drop policy if exists "Members can view profiles" on public.profiles;
-create policy "Members can view profiles" on public.profiles
-  for select to authenticated using (true);
+create policy "Members can view profiles" on public.profiles for select to authenticated using (true);
 drop policy if exists "Members create own profile" on public.profiles;
-create policy "Members create own profile" on public.profiles
-  for insert to authenticated with check (auth.uid() = id);
+create policy "Members create own profile" on public.profiles for insert to authenticated with check (auth.uid() = id);
 drop policy if exists "Members update own profile" on public.profiles;
-create policy "Members update own profile" on public.profiles
-  for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+create policy "Members update own profile" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 
 -- Likes : un membre peut envoyer un like en son nom et lire les likes le concernant.
 create table if not exists public.likes (
@@ -35,14 +32,11 @@ create table if not exists public.likes (
 );
 alter table public.likes enable row level security;
 drop policy if exists "Members send own likes" on public.likes;
-create policy "Members send own likes" on public.likes
-  for insert to authenticated with check (auth.uid() = from_user);
+create policy "Members send own likes" on public.likes for insert to authenticated with check (auth.uid() = from_user and from_user <> to_user);
 drop policy if exists "Members view likes sent or received" on public.likes;
-create policy "Members view likes sent or received" on public.likes
-  for select to authenticated using (auth.uid() = from_user or auth.uid() = to_user);
+create policy "Members view likes sent or received" on public.likes for select to authenticated using (auth.uid() = from_user or auth.uid() = to_user);
 drop policy if exists "Members remove own likes" on public.likes;
-create policy "Members remove own likes" on public.likes
-  for delete to authenticated using (auth.uid() = from_user);
+create policy "Members remove own likes" on public.likes for delete to authenticated using (auth.uid() = from_user);
 
 -- Messagerie privée : un message n'est visible que par son expéditeur et son destinataire.
 create table if not exists public.messages (
@@ -58,11 +52,24 @@ create index if not exists messages_inbox_idx on public.messages (to_user, creat
 create index if not exists messages_sent_idx on public.messages (from_user, created_at desc);
 alter table public.messages enable row level security;
 drop policy if exists "Members read their private messages" on public.messages;
-create policy "Members read their private messages" on public.messages
-  for select to authenticated using (auth.uid() = from_user or auth.uid() = to_user);
+create policy "Members read their private messages" on public.messages for select to authenticated using (auth.uid() = from_user or auth.uid() = to_user);
 drop policy if exists "Members send private messages" on public.messages;
-create policy "Members send private messages" on public.messages
-  for insert to authenticated with check (auth.uid() = from_user);
+create policy "Members send private messages" on public.messages for insert to authenticated with check (auth.uid() = from_user and from_user <> to_user);
 drop policy if exists "Recipients mark messages read" on public.messages;
-create policy "Recipients mark messages read" on public.messages
-  for update to authenticated using (auth.uid() = to_user) with check (auth.uid() = to_user);
+create policy "Recipients mark messages read" on public.messages for update to authenticated using (auth.uid() = to_user) with check (auth.uid() = to_user);
+
+-- Empêche un destinataire de modifier le texte, l'expéditeur ou la date d'un message.
+create or replace function public.protect_message_content()
+returns trigger language plpgsql security invoker set search_path = public
+as $$
+begin
+  if new.id <> old.id or new.from_user <> old.from_user or new.to_user <> old.to_user
+     or new.body <> old.body or new.created_at <> old.created_at then
+    raise exception 'Le contenu et les participants d’un message sont immuables.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists protect_message_content on public.messages;
+create trigger protect_message_content before update on public.messages
+for each row execute function public.protect_message_content();
