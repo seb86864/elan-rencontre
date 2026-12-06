@@ -86,7 +86,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 */
 const SUPABASE_URL = "https://dyfntcnbvxloxcmtjimj.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_SU2RDzoZLFt7bEpEQmMqug_NTcCzS2h";
-const supabaseReady = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("REMPLACER") && !SUPABASE_ANON_KEY.includes("REMPLACER");
+const supabaseReady = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.startsWith("sb_publishable_");
 const supabase = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let authMode = "signup";
 function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
@@ -110,7 +110,7 @@ async function ensureProfile(user){
  if(!meta.pseudo||!meta.age) return;
  const row={id:user.id,pseudo:meta.pseudo,age:Number(meta.age),city:meta.city||"",bio:meta.bio||"",interests:meta.interests||[]};
  const {error}=await supabase.from("profiles").upsert(row,{onConflict:"id"});
- if(error && error.code!=="23505") throw error;
+ if(error) throw error;
 }
 async function loadMyProfile(){
  const box=document.getElementById("my-profile");box.textContent="Chargement du profil…";
