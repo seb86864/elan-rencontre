@@ -43,3 +43,26 @@ create policy "Members view likes sent or received" on public.likes
 drop policy if exists "Members remove own likes" on public.likes;
 create policy "Members remove own likes" on public.likes
   for delete to authenticated using (auth.uid() = from_user);
+
+-- Messagerie privée : un message n'est visible que par son expéditeur et son destinataire.
+create table if not exists public.messages (
+  id bigint generated always as identity primary key,
+  from_user uuid not null references auth.users(id) on delete cascade,
+  to_user uuid not null references auth.users(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 2000),
+  created_at timestamptz not null default now(),
+  read_at timestamptz,
+  constraint messages_no_self check (from_user <> to_user)
+);
+create index if not exists messages_inbox_idx on public.messages (to_user, created_at desc);
+create index if not exists messages_sent_idx on public.messages (from_user, created_at desc);
+alter table public.messages enable row level security;
+drop policy if exists "Members read their private messages" on public.messages;
+create policy "Members read their private messages" on public.messages
+  for select to authenticated using (auth.uid() = from_user or auth.uid() = to_user);
+drop policy if exists "Members send private messages" on public.messages;
+create policy "Members send private messages" on public.messages
+  for insert to authenticated with check (auth.uid() = from_user);
+drop policy if exists "Recipients mark messages read" on public.messages;
+create policy "Recipients mark messages read" on public.messages
+  for update to authenticated using (auth.uid() = to_user) with check (auth.uid() = to_user);
