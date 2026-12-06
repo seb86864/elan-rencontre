@@ -23,3 +23,23 @@ create policy "Members create own profile" on public.profiles
 drop policy if exists "Members update own profile" on public.profiles;
 create policy "Members update own profile" on public.profiles
   for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+
+-- Likes : un membre peut envoyer un like en son nom et lire les likes le concernant.
+create table if not exists public.likes (
+  id bigint generated always as identity primary key,
+  from_user uuid not null references auth.users(id) on delete cascade,
+  to_user uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  constraint likes_no_self check (from_user <> to_user),
+  constraint likes_unique_pair unique (from_user,to_user)
+);
+alter table public.likes enable row level security;
+drop policy if exists "Members send own likes" on public.likes;
+create policy "Members send own likes" on public.likes
+  for insert to authenticated with check (auth.uid() = from_user);
+drop policy if exists "Members view likes sent or received" on public.likes;
+create policy "Members view likes sent or received" on public.likes
+  for select to authenticated using (auth.uid() = from_user or auth.uid() = to_user);
+drop policy if exists "Members remove own likes" on public.likes;
+create policy "Members remove own likes" on public.likes
+  for delete to authenticated using (auth.uid() = from_user);
