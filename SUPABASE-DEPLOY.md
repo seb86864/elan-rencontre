@@ -1,30 +1,31 @@
-# Élan Rencontre — branche de migration Supabase
+# Élan Rencontre — migration Supabase
 
-Cette branche prépare le remplacement de Netlify Identity par Supabase Auth et les profils Supabase. Elle ne doit pas être publiée en production avant les étapes ci-dessous.
+La branche `supabase-free-migration` conserve le site principal intact et prépare une version de test statique avec Supabase Auth et la base des membres.
 
-## 1. Créer la table des profils
-Dans Supabase, ouvrez le projet Élan Rencontre, puis **SQL Editor > New query**.
-Copiez le contenu de [supabase-setup.sql](./supabase-setup.sql), cliquez sur **Run** et vérifiez qu'il se termine sans erreur.
+## Installation de la base
+1. Ouvrir le projet Supabase Élan Rencontre.
+2. Aller dans **SQL Editor > New query**.
+3. Copier tout le fichier [supabase-setup.sql](./supabase-setup.sql) puis cliquer **Run**.
+4. Vérifier que les tables `profiles`, `likes` et `messages` sont créées et que le script s'est terminé sans erreur.
 
-## 2. Vérifier la configuration Auth
-Dans Supabase : **Authentication > URL Configuration**
-- Site URL : l'URL de votre site publié (par exemple l'adresse Cloudflare Pages ou Netlify)
-- Redirect URLs : ajoutez cette URL et son chemin de confirmation si nécessaire.
-Dans Authentication > Providers, vérifiez que Email est activé.
+## Authentification
+Dans **Authentication > URL Configuration**, mettre comme Site URL l'adresse du site de test et ajouter cette même adresse aux Redirect URLs. Vérifier que le fournisseur Email est activé. Si la confirmation par email est obligatoire, le membre devra cliquer sur le lien reçu avant de se connecter.
 
-## 3. Publier la branche
-Publiez la branche `supabase-free-migration` comme site de test (Cloudflare Pages ou autre hébergement statique), pas encore sur le site public principal.
+## Déploiement d'essai Cloudflare Pages
+1. Cloudflare Dashboard > **Workers & Pages > Create > Pages > Connect to Git**.
+2. Choisir le dépôt `seb86864/elan-rencontre`.
+3. Sélectionner la branche `supabase-free-migration`.
+4. Framework preset : **None** ; Build command : vide ; Build output directory : `/` ou le dossier racine proposé par Cloudflare.
+5. Déployer l'aperçu. Ne pas basculer le site principal avant les tests.
 
-## 4. Tester avant de lancer
-- créer un compte avec une adresse de test ;
-- confirmer le courriel si Supabase le demande ;
-- se connecter ;
-- vérifier que le profil apparaît ;
-- tester un pseudo déjà utilisé ;
-- tester sur mobile et ordinateur.
+## Tests indispensables
+- Inscription avec une adresse de test, confirmation email si activée, puis connexion.
+- Vérifier que le profil apparaît et que bio/intérêts peuvent être modifiés.
+- Créer un deuxième compte de test et vérifier la liste de membres.
+- Tester J'aime et message entre ces deux comptes.
+- Vérifier qu'un compte ne peut pas lire les messages d'autres membres.
+- Tester ordinateur et téléphone.
 
-## Sécurité
-La page utilise uniquement l'URL Supabase et la clé publishable/anon du navigateur. **Ne jamais mettre la clé `service_role` dans le HTML public.** Les profils fictifs visibles en page d'accueil restent des exemples ; les likes, la messagerie, les photos, la modération, les CGU et la politique de confidentialité ne sont pas encore développés.
-
-## Limites de cette version
-L'inscription/connexion et la création/lecture du profil sont préparées. Ce dépôt n'a pas encore été testé en production contre Supabase. Ne pas annoncer le site comme prêt à accueillir publiquement des membres tant que les tests ci-dessus ne sont pas passés.
+## Sécurité / limites
+La page utilise uniquement l'URL du projet et la clé publishable/anon de Supabase. Ne jamais intégrer une clé `service_role` dans le HTML public.
+Cette branche est un prototype fonctionnel à tester, pas encore un service prêt pour le public : photos de profil, modération/signalement/blocage, vérification d'âge, conditions d'utilisation, politique de confidentialité, conformité RGPD, anti-spam et paiement ne sont pas finalisés. Les profils d'accueil sont des exemples fictifs.
