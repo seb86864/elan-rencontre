@@ -44,7 +44,8 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
  <div class="hero"><h1>Des rencontres.<br>De nouvelles idées.</h1><p>Un espace pour faire connaissance, découvrir des conseils et partager des centres d’intérêt. Tout commence par un clic.</p></div>
 </header>
 <main>
-<section id="member-area" class="hidden"><div class="card"><div class="cardbody"><h2>Mon espace Élan</h2><p id="member-status">Connecté</p><button class="btn soft" onclick="loadMyProfile()">Afficher mon profil</button><button class="btn soft" onclick="logout()">Déconnexion</button><div id="my-profile"></div></div></div></section>
+<section id="member-area" class="hidden"><div class="card"><div class="cardbody"><h2>Mon espace Élan</h2><p id="member-status">Connecté</p><button class="btn soft" onclick="loadMyProfile()">Afficher mon profil</button><button class="btn soft" onclick="logout()">Déconnexion</button><div id="my-profile"></div><div style="margin-top:16px"><h3>Compléter mon profil</h3><label>Présentation<br><textarea id="profile-bio" maxlength="500" rows="3" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></textarea></label><label>Centres d’intérêt (séparés par des virgules)<br><input id="profile-interests" maxlength="250" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><button class="btn primary" onclick="saveProfile()">Enregistrer mon profil</button><p id="profile-edit-message" class="notice"></p></div></div></div></section>
+<section id="membres-reels" class="hidden"><div class="sectionhead"><div><h2>Membres Élan</h2><p>Profils réels de la communauté (visible après connexion).</p></div><button class="btn soft" onclick="loadMembers()">Actualiser</button></div><div id="members-grid" class="grid"></div><p id="members-message" class="notice"></p></section>
 <section id="rencontres">
  <div class="sectionhead"><div><h2>Profils à découvrir</h2><p>Exemples de profils pour la maquette — pas de vrais membres.</p></div></div>
  <div class="grid">
@@ -118,13 +119,35 @@ async function loadMyProfile(){
   await ensureProfile(user);
   const {data,error}=await supabase.from("profiles").select("pseudo,age,city,bio,interests").eq("id",user.id).maybeSingle();
   if(error)throw error;if(!data){box.textContent="Profil non encore créé. Reconnectez-vous après confirmation de l’adresse e-mail.";return}
-  box.textContent=data.pseudo+" · "+data.age+" ans · "+data.city+" — "+(data.bio||"Pas encore de description.")+(data.interests?.length?" · "+data.interests.join(", "):"");
+  box.textContent=data.pseudo+" · "+data.age+" ans · "+data.city+" — "+(data.bio||"Pas encore de description.")+(data.interests?.length?" · "+data.interests.join(", "):"");document.getElementById("profile-bio").value=data.bio||"";document.getElementById("profile-interests").value=(data.interests||[]).join(", ");
  }catch(e){box.textContent=e.message||"Impossible de charger le profil."}
+}
+async function loadMembers(){
+ const grid=document.getElementById("members-grid"),msg=document.getElementById("members-message");grid.innerHTML="";msg.textContent="Chargement des membres…";
+ try{
+  const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error("Connectez-vous pour découvrir les membres.");
+  const {data,error}=await supabase.from("profiles").select("id,pseudo,age,city,bio,interests").neq("id",user.id).order("created_at",{ascending:false}).limit(60);
+  if(error)throw error;
+  if(!data?.length){msg.textContent="Aucun autre profil pour le moment. Invitez des membres à rejoindre Élan.";return}
+  msg.textContent=data.length+" profil(s) affiché(s).";
+  grid.innerHTML=data.map(p=>'<article class="card"><div class="profile-art">💜</div><div class="cardbody"><h3>'+escapeHtml(p.pseudo)+', '+p.age+' ans</h3><div class="muted">'+escapeHtml(p.city||"Ville non renseignée")+'</div><p>'+escapeHtml(p.bio||"Pas encore de description.")+'</p><div>'+((p.interests||[]).map(i=>'<span class="pill">'+escapeHtml(i)+'</span>').join(""))+'</div><div class="actions"><button class="btn primary" onclick="alert(\'La fonction J’aime sera activée dans la prochaine étape.\')">♥ J’aime</button><button class="btn soft" onclick="alert(\'La messagerie privée sera ajoutée ensuite.\')">Message</button></div></div></article>').join("");
+ }catch(e){msg.textContent=e.message||"Erreur de chargement des profils."}
+}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function saveProfile(){
+ const msg=document.getElementById("profile-edit-message");
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Vous devez être connecté.");
+  const bio=document.getElementById("profile-bio").value.trim();
+  const interests=document.getElementById("profile-interests").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+  const {error}=await supabase.from("profiles").update({bio,interests,updated_at:new Date().toISOString()}).eq("id",user.id);
+  if(error)throw error;msg.textContent="Profil enregistré.";await loadMyProfile();await loadMembers();
+ }catch(e){msg.textContent=e.message||"Enregistrement impossible."}
 }
 async function logout(){
  if(!supabase){alert("Configuration Supabase manquante.");return}
  const {error}=await supabase.auth.signOut();if(error){alert(error.message);return}
- document.getElementById("member-area").classList.add("hidden");alert("Vous êtes déconnecté.");
+ document.getElementById("member-area").classList.add("hidden");document.getElementById("membres-reels").classList.add("hidden");alert("Vous êtes déconnecté.");
 }
 document.getElementById("auth-form").addEventListener("submit",async function(e){
  e.preventDefault();const msg=document.getElementById("auth-message"),button=document.getElementById("auth-submit");
@@ -139,17 +162,17 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
    if(city.length<2)throw new Error("Indiquez votre ville.");
    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{pseudo,age,city},emailRedirectTo:window.location.origin}});
    if(error)throw error;
-   if(data.session){await ensureProfile(data.user);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;await loadMyProfile();}
+   if(data.session){await ensureProfile(data.user);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;await loadMyProfile();await loadMembers();}
    else msg.textContent="Inscription envoyée. Confirmez votre adresse avec le lien reçu par e-mail, puis revenez vous connecter pour activer votre profil.";
   }else{
    const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
-   await ensureProfile(data.user);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;await loadMyProfile();
+   await ensureProfile(data.user);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;await loadMyProfile();await loadMembers();
   }
  }catch(err){console.error("Supabase Auth:",err);msg.textContent=err.message||"Erreur lors de l’authentification."}
  finally{button.disabled=false}
 });
 if(supabase){
- supabase.auth.onAuthStateChange((event,session)=>{if(session?.user){document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+(session.user.email||"membre")}else if(event==="SIGNED_OUT"){document.getElementById("member-area").classList.add("hidden")}});
+ supabase.auth.onAuthStateChange((event,session)=>{if(session?.user){document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+(session.user.email||"membre");loadMyProfile();loadMembers()}else if(event==="SIGNED_OUT"){document.getElementById("member-area").classList.add("hidden");document.getElementById("membres-reels").classList.add("hidden")}});
 }
 </script>
 </body>
