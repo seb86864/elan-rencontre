@@ -73,7 +73,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 <div id="auth-overlay" class="hidden" style="position:fixed;inset:0;background:#1f123dcc;z-index:20;display:none;align-items:center;justify-content:center;padding:18px">
  <div class="card" style="width:min(100%,480px);padding:24px;position:relative"><button onclick="closeAuth()" style="position:absolute;right:15px;top:15px;border:0;background:#f3e8ff;border-radius:20px;padding:8px 12px">Fermer ✕</button><h2 id="auth-title">Créer un compte</h2><p class="muted">Élan Rencontre est réservé aux personnes majeures (18 ans et plus).</p>
  <form id="auth-form"><label>Email<br><input id="auth-email" type="email" required autocomplete="email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Mot de passe (8 caractères minimum)<br><input id="auth-password" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label>
- <div id="signup-fields"><label>Pseudo (3 à 20 caractères)<br><input id="auth-pseudo" maxlength="20" pattern="[A-Za-zÀ-ÿ0-9_.-]{3,20}" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Âge<br><input id="auth-age" type="number" min="18" max="120" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Ville<br><input id="auth-city" maxlength="80" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label></div>
+ <div id="signup-fields"><label>Pseudo (3 à 20 caractères)<br><input id="auth-pseudo" maxlength="20" pattern="[A-Za-zÀ-ÿ0-9_.-]{3,20}" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Âge<br><input id="auth-age" type="number" min="18" max="120" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Ville<br><input id="auth-city" maxlength="80" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0 14px"><input id="auth-adult-confirm" type="checkbox" style="margin-top:4px">Je confirme avoir 18 ans ou plus et que les informations de mon profil sont exactes.</label></div>
  <button class="btn primary full" id="auth-submit" type="submit">Créer mon compte</button><p id="auth-message" role="status" class="notice"></p></form><button class="btn soft full" style="margin-top:10px" onclick="switchAuth()" id="auth-switch">Déjà un compte ? Se connecter</button></div></div>
 <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 <script>
@@ -94,7 +94,7 @@ function updateAuthForm(){
   const signup=authMode==="signup";
   document.getElementById("auth-title").textContent=signup?"Créer un compte":"Connexion";
   document.getElementById("signup-fields").style.display=signup?"block":"none";
-  ["auth-pseudo","auth-age","auth-city"].forEach(id=>document.getElementById(id).required=signup);
+  ["auth-pseudo","auth-age","auth-city","auth-adult-confirm"].forEach(id=>document.getElementById(id).required=signup);
   document.getElementById("auth-password").autocomplete=signup?"new-password":"current-password";
   document.getElementById("auth-submit").textContent=signup?"Créer mon compte":"Se connecter";
   document.getElementById("auth-switch").textContent=signup?"Déjà un compte ? Se connecter":"Pas encore de compte ? S’inscrire";
@@ -131,7 +131,7 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
       const city=document.getElementById("auth-city").value.trim();
       if(pseudo.length<3||pseudo.length>20) throw new Error("Le pseudo doit contenir 3 à 20 caractères.");
       if(!Number.isInteger(age)||age<18||age>99) throw new Error("Élan est réservé aux personnes majeures (18 à 99 ans).");
-      if(city.length<2) throw new Error("Indiquez votre ville.");
+      if(city.length<2) throw new Error("Indiquez votre ville.");\n      if(!document.getElementById("auth-adult-confirm").checked) throw new Error("Confirmez que vous avez au moins 18 ans et que vos informations sont exactes.");
       if(!/^[a-zA-Z0-9._-]{3,20}$/.test(pseudo))
   throw new Error("Pseudo invalide. Utilisez 3 à 20 lettres, chiffres, point, tiret ou souligné.");
 const check=await fetch("/api/pseudo?pseudo="+encodeURIComponent(pseudo));
