@@ -44,7 +44,8 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
  <div class="hero"><h1>Des rencontres.<br>De nouvelles idées.</h1><p>Un espace pour faire connaissance, découvrir des conseils et partager des centres d’intérêt. Tout commence par un clic.</p></div>
 </header>
 <main>
-<section id="member-area" class="hidden"><div class="card"><div class="cardbody"><h2>Mon espace Élan</h2><p id="member-status">Connecté</p><button class="btn soft" onclick="loadMyProfile()">Afficher mon profil</button><button class="btn soft" onclick="logout()">Déconnexion</button><div id="my-profile"></div></div></div></section>
+<section id="member-area" class="hidden"><div class="card"><div class="cardbody"><h2>Mon espace Élan</h2><p id="member-status">Connecté</p><button class="btn soft" onclick="loadMyProfile()">Afficher mon profil</button><button class="btn soft" onclick="logout()">Déconnexion</button><div id="my-profile"></div><div style="margin-top:16px"><h3>Compléter mon profil</h3><label>Présentation<br><textarea id="profile-bio" maxlength="500" rows="3" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></textarea></label><label>Centres d’intérêt (séparés par des virgules)<br><input id="profile-interests" maxlength="250" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Photo de profil (JPG, PNG ou WebP, 5 Mo maximum)<br><input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><button class="btn soft" onclick="uploadProfilePhoto()">Téléverser ma photo</button><p id="photo-status" class="notice"></p><button class="btn primary" onclick="saveProfile()">Enregistrer mon profil</button><p id="profile-edit-message" class="notice"></p></div><div class="card" style="margin-top:16px"><div class="cardbody"><h3>Ma messagerie</h3><button class="btn soft" onclick="loadInbox()">Afficher mes conversations</button><div id="inbox-list"></div><p id="inbox-status" class="notice"></p></div></div></div></div></section>
+<section id="membres-reels" class="hidden"><div class="sectionhead"><div><h2>Membres Élan</h2><p>Profils réels de la communauté (visible après connexion).</p></div><button class="btn soft" onclick="loadMembers()">Actualiser</button></div><div id="members-grid" class="grid"></div><p id="members-message" class="notice"></p></section>
 <section id="rencontres">
  <div class="sectionhead"><div><h2>Profils à découvrir</h2><p>Exemples de profils pour la maquette — pas de vrais membres.</p></div></div>
  <div class="grid">
@@ -62,100 +63,171 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
  </div>
 </section>
 <section id="premium">
- <div class="banner"><div><h2>Élan Premium</h2><p>À terme : filtres avancés, mise en avant du profil et options exclusives.</p><p class="notice">Les fonctionnalités premium et les paiements ne sont pas encore activés.</p></div><div class="banner-actions"><button class="btn primary" onclick="alert('L’offre premium sera ouverte après mise en place du paiement sécurisé et des conditions d’utilisation.')">Découvrir l’offre</button><a class="support-btn" href="https://paypal.me/ElanRencontres" target="_blank" rel="noopener noreferrer">Soutenir Élan ❤️</a></div></div>
+ <div class="banner"><div><h2>Élan Premium</h2><p>À terme : filtres avancés, mise en avant du profil et options exclusives.</p><p class="notice">Abonnements mensuels proposés : Premium 9,99 € et VIP 19,99 €. Le paiement Stripe nécessite la configuration des clés dans Netlify. Les avantages Premium ne seront activés qu’après mise en place du webhook de confirmation.</p></div><div class="banner-actions"><button class="btn primary" onclick="startSubscription('premium')">Premium · 9,99 €/mois</button><button class="btn primary" onclick="startSubscription('vip')">VIP · 19,99 €/mois</button><a class="support-btn" href="https://paypal.me/ElanRencontres" target="_blank" rel="noopener noreferrer">Soutenir Élan ❤️</a></div></div>
 </section>
-<div class="notice">Les profils affichés sont fictifs. L’inscription et la connexion sont reliées à Netlify Identity et aux fonctions du projet ; les likes, la messagerie, le paiement et les revenus ne sont pas encore activés. Avant un lancement public, ajoutez modération, sécurité, politique de confidentialité et conditions d’utilisation.</div>
+<div class="notice">Les profils de la page d’accueil sont fictifs. Les comptes, profils membres, likes et messages privés sont prévus dans l’espace connecté via Supabase (après installation du SQL et tests). Le paiement Premium n’est pas activé. Avant un lancement public, ajoutez modération, signalement/blocage, sécurité, politique de confidentialité et conditions d’utilisation.</div>
 </main>
 <section class="support" id="soutenir">
  <div class="support-card"><div><h2>Vous aimez Élan ?</h2><p>Aidez-nous à faire grandir la communauté.</p></div><a class="support-btn" href="https://paypal.me/ElanRencontres" target="_blank" rel="noopener noreferrer">Soutenir Élan ❤️</a></div>
 </section>
-<footer>Élan ♥ · Rencontres et découvertes</footer>
+<div id="message-overlay" class="hidden" style="position:fixed;inset:0;background:#1f123dcc;z-index:30;display:none;align-items:center;justify-content:center;padding:18px"><div class="card" style="width:min(100%,560px);padding:22px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="message-title">Conversation</h2><button class="btn soft" onclick="closeMessage()">Fermer ✕</button></div><div id="conversation" style="max-height:300px;overflow:auto;background:#faf8fc;border-radius:12px;padding:12px;margin:12px 0"></div><textarea id="message-body" rows="3" maxlength="2000" placeholder="Écrivez votre message…" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px"></textarea><button class="btn primary full" style="margin-top:10px" onclick="sendMessage()">Envoyer</button><p id="message-status" class="notice"></p></div></div><footer>Élan ♥ · Rencontres et découvertes · <a href="cgu.html">Conditions générales d’utilisation</a> · <a href="mailto:seb_chollet@hotmail.fr">Contact</a></footer>
 <div id="auth-overlay" class="hidden" style="position:fixed;inset:0;background:#1f123dcc;z-index:20;display:none;align-items:center;justify-content:center;padding:18px">
  <div class="card" style="width:min(100%,480px);padding:24px;position:relative"><button onclick="closeAuth()" style="position:absolute;right:15px;top:15px;border:0;background:#f3e8ff;border-radius:20px;padding:8px 12px">Fermer ✕</button><h2 id="auth-title">Créer un compte</h2><p class="muted">Élan Rencontre est réservé aux personnes majeures (18 ans et plus).</p>
  <form id="auth-form"><label>Email<br><input id="auth-email" type="email" required autocomplete="email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Mot de passe (8 caractères minimum)<br><input id="auth-password" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label>
  <div id="signup-fields"><label>Pseudo (3 à 20 caractères)<br><input id="auth-pseudo" maxlength="20" pattern="[A-Za-zÀ-ÿ0-9_.-]{3,20}" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Âge<br><input id="auth-age" type="number" min="18" max="120" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Ville<br><input id="auth-city" maxlength="80" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label></div>
- <button class="btn primary full" id="auth-submit" type="submit">Créer mon compte</button><p id="auth-message" role="status" class="notice"></p></form><button class="btn soft full" style="margin-top:10px" onclick="switchAuth()" id="auth-switch">Déjà un compte ? Se connecter</button></div></div>
-<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+ <button class="btn primary full" id="auth-submit" type="submit">Créer mon compte</button><p id="auth-message" role="status" class="notice"></p></form><button class="btn soft full" style="margin-top:10px" onclick="switchAuth()" id="auth-switch">Déjà un compte ? Se connecter</button><button class="btn soft full hidden" style="margin-top:8px" onclick="resetPassword()" id="reset-password-button">Mot de passe oublié ?</button></div></div>
+<!-- Supabase JS: authentification et profils -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/*
+  À renseigner avec les informations du projet Supabase :
+  Project Settings > API > Project URL et publishable key.
+  N'utilisez JAMAIS la clé service_role dans cette page.
+*/
+const SUPABASE_URL = "https://dyfntcnbvxloxcmtjimj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_SU2RDzoZLFt7bEpEQmMqug_NTcCzS2h";
+const supabaseReady = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.startsWith("sb_publishable_");
+const supabase = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let authMode = "signup";
-const identity = window.netlifyIdentity;
-function showSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
-function like(name){alert('Vous aimez le profil de '+name+' ! Cette interaction est une démonstration locale.')}
-function readArticle(title){alert(title+'\\n\\nLa version de démonstration présente les sujets. Des articles complets et originaux seront ajoutés avant publication.')}
-function openAuth(mode){
-  authMode = mode || "signup";
-  const overlay=document.getElementById("auth-overlay");
-  overlay.style.display="flex"; overlay.classList.remove("hidden");
-  updateAuthForm();
+function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+async function startSubscription(plan){
+ try{
+  const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
+  if(!session)throw new Error("Connectez-vous ou créez un compte avant de souscrire.");
+  const response=await fetch("/.netlify/functions/create-checkout",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({plan})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"Impossible de démarrer le paiement.");
+  if(!result.url)throw new Error("Lien de paiement absent.");window.location.href=result.url;
+ }catch(e){alert(e.message||"Erreur lors de l’ouverture du paiement.")}
 }
+function like(name){alert("Le bouton J’aime sera connecté aux vrais profils après activation de la fonction likes.")}
+function readArticle(title){alert(title+"\\n\\nDes articles complets seront ajoutés avant publication.")}
+function openAuth(mode){authMode=mode||"signup";const overlay=document.getElementById("auth-overlay");overlay.style.display="flex";overlay.classList.remove("hidden");updateAuthForm()}
 function closeAuth(){document.getElementById("auth-overlay").style.display="none"}
 function switchAuth(){authMode=authMode==="signup"?"login":"signup";updateAuthForm()}
 function updateAuthForm(){
-  const signup=authMode==="signup";
-  document.getElementById("auth-title").textContent=signup?"Créer un compte":"Connexion";
-  document.getElementById("signup-fields").style.display=signup?"block":"none";
-  ["auth-pseudo","auth-age","auth-city"].forEach(id=>document.getElementById(id).required=signup);
-  document.getElementById("auth-password").autocomplete=signup?"new-password":"current-password";
-  document.getElementById("auth-submit").textContent=signup?"Créer mon compte":"Se connecter";
-  document.getElementById("auth-switch").textContent=signup?"Déjà un compte ? Se connecter":"Pas encore de compte ? S’inscrire";
-  document.getElementById("auth-message").textContent="";
+ const signup=authMode==="signup";
+ document.getElementById("auth-title").textContent=signup?"Créer un compte":"Connexion";
+ document.getElementById("signup-fields").style.display=signup?"block":"none";
+ ["auth-pseudo","auth-age","auth-city"].forEach(id=>document.getElementById(id).required=signup);
+ document.getElementById("auth-password").autocomplete=signup?"new-password":"current-password";
+ document.getElementById("auth-submit").textContent=signup?"Créer mon compte":"Se connecter";
+ document.getElementById("auth-switch").textContent=signup?"Déjà un compte ? Se connecter":"Pas encore de compte ? S’inscrire";
+ document.getElementById("reset-password-button").classList.toggle("hidden",signup);
+ document.getElementById("auth-message").textContent="";
+}
+async function resetPassword(){const msg=document.getElementById("auth-message");const email=document.getElementById("auth-email").value.trim();if(!email){msg.textContent="Saisissez votre adresse e-mail dans le champ Email.";return}try{if(!supabase)throw new Error("Configuration Supabase manquante.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});if(error)throw error;msg.textContent="Si cette adresse est associée à un compte, un e-mail de réinitialisation vient d’être envoyé. Vérifiez aussi vos courriers indésirables."}catch(e){msg.textContent=e.message||"Impossible de demander la réinitialisation."}}
+async function ensureProfile(user){
+ const meta=user.user_metadata||{};
+ if(!meta.pseudo||!meta.age) return;
+ const row={id:user.id,pseudo:meta.pseudo,age:Number(meta.age),city:meta.city||"",bio:meta.bio||"",interests:meta.interests||[]};
+ const {error}=await supabase.from("profiles").upsert(row,{onConflict:"id"});
+ if(error) throw error;
 }
 async function loadMyProfile(){
-  const box=document.getElementById("my-profile");
-  box.textContent="Chargement du profil…";
-  try{
-    const response=await fetch("/api/profile",{headers:{"Accept":"application/json"}});
-    const data=await response.json();
-    if(!response.ok) throw new Error(data.error||"Impossible de charger le profil.");
-    if(!data.profile){box.textContent="Votre profil n’est pas encore créé. Les données saisies à l’inscription seront reprises si elles sont valides.";return}
-    const profile=data.profile;
-    box.textContent=profile.pseudo+" · "+profile.age+" ans · "+profile.city+" — "+(profile.bio||"Pas encore de description.");
-  }catch(e){box.textContent=e.message+" Vérifiez que les fonctions Netlify et la base de données sont activées."}
+ const box=document.getElementById("my-profile");box.textContent="Chargement du profil…";
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous pour consulter votre profil.");
+  await ensureProfile(user);
+  const {data,error}=await supabase.from("profiles").select("pseudo,age,city,bio,interests").eq("id",user.id).maybeSingle();
+  if(error)throw error;if(!data){box.textContent="Profil non encore créé. Reconnectez-vous après confirmation de l’adresse e-mail.";return}
+  box.textContent=data.pseudo+" · "+data.age+" ans · "+data.city+" — "+(data.bio||"Pas encore de description.")+(data.interests?.length?" · "+data.interests.join(", "):"");document.getElementById("profile-bio").value=data.bio||"";document.getElementById("profile-interests").value=(data.interests||[]).join(", ");
+ }catch(e){box.textContent=e.message||"Impossible de charger le profil."}
+}
+async function loadInbox(){
+ const list=document.getElementById("inbox-list"),status=document.getElementById("inbox-status");list.innerHTML="";status.textContent="Chargement des messages…";
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");
+  const {data,error}=await supabase.from("messages").select("from_user,to_user,body,created_at").or("from_user.eq."+user.id+",to_user.eq."+user.id).order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  const ids=[...new Set((data||[]).map(m=>m.from_user===user.id?m.to_user:m.from_user))];
+  if(!ids.length){status.textContent="Pas encore de conversation.";return}
+  const {data:profiles,error:profileError}=await supabase.from("profiles").select("id,pseudo").in("id",ids);if(profileError)throw profileError;
+  const names=Object.fromEntries((profiles||[]).map(p=>[p.id,p.pseudo]));
+  list.innerHTML=ids.map(id=>{const last=(data||[]).find(m=>m.from_user===id||m.to_user===id);return '<div style="padding:10px;border-bottom:1px solid #eee"><strong>'+escapeHtml(names[id]||"Membre")+'</strong><div class="muted">'+escapeHtml(last?.body||"Message")+'</div><button class="btn soft" onclick="openMessage(\''+id+'\',\''+escapeHtml(names[id]||"Membre")+'\')">Ouvrir</button></div>'}).join("");
+  status.textContent=ids.length+" conversation(s).";
+ }catch(e){status.textContent=e.message||"Impossible de charger la messagerie."}
+}
+let conversationUserId=null,conversationPseudo="";
+async function openMessage(userId,pseudo){conversationUserId=userId;conversationPseudo=pseudo;document.getElementById("message-title").textContent="Message à "+pseudo;document.getElementById("message-overlay").style.display="flex";document.getElementById("message-overlay").classList.remove("hidden");document.getElementById("message-status").textContent="";await loadConversation()}
+function closeMessage(){document.getElementById("message-overlay").style.display="none"}
+async function loadConversation(){const box=document.getElementById("conversation");box.textContent="Chargement…";try{const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");const {data,error}=await supabase.from("messages").select("id,from_user,to_user,body,created_at").or("and(from_user.eq."+user.id+",to_user.eq."+conversationUserId+"),and(from_user.eq."+conversationUserId+",to_user.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);if(error)throw error;box.innerHTML=(data||[]).map(m=>'<div style="text-align:'+(m.from_user===user.id?'right':'left')+';margin:8px 0"><span style="display:inline-block;background:'+(m.from_user===user.id?'#ede9fe':'#fce7f3')+';padding:9px 12px;border-radius:12px;max-width:90%;overflow-wrap:anywhere">'+escapeHtml(m.body)+'</span><div class="muted">'+new Date(m.created_at).toLocaleString("fr-FR")+'</div></div>').join("")||"Aucun message pour le moment.";box.scrollTop=box.scrollHeight}catch(e){box.textContent=e.message||"Impossible de charger la conversation."}}
+async function sendMessage(){const body=document.getElementById("message-body").value.trim(),status=document.getElementById("message-status");if(!body){status.textContent="Écrivez un message avant l’envoi.";return}try{const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");const {error}=await supabase.from("messages").insert({from_user:user.id,to_user:conversationUserId,body});if(error)throw error;document.getElementById("message-body").value="";status.textContent="Message envoyé.";await loadConversation()}catch(e){status.textContent=e.message||"Envoi impossible. Vérifiez que le script SQL de messagerie est exécuté."}}
+async function likeProfile(profileId,pseudo){
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous pour envoyer un J’aime.");
+  const {error}=await supabase.from("likes").insert({from_user:user.id,to_user:profileId});
+  if(error?.code==="23505"){alert("Vous avez déjà aimé ce profil.");return}
+  if(error)throw error;alert("J’aime envoyé à "+pseudo+" 💜");
+ }catch(e){alert(e.message||"Impossible d’envoyer le J’aime. Vérifiez que le script SQL a bien été exécuté.")}
+}
+async function loadMembers(){
+ const grid=document.getElementById("members-grid"),msg=document.getElementById("members-message");grid.innerHTML="";msg.textContent="Chargement des membres…";
+ try{
+  const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error("Connectez-vous pour découvrir les membres.");
+  const {data,error}=await supabase.from("profiles").select("id,pseudo,age,city,bio,interests").neq("id",user.id).order("created_at",{ascending:false}).limit(60);
+  if(error)throw error;
+  if(!data?.length){msg.textContent="Aucun autre profil pour le moment. Invitez des membres à rejoindre Élan.";return}
+  msg.textContent=data.length+" profil(s) affiché(s).";
+  grid.innerHTML=data.map(p=>'<article class="card"><div class="profile-art">💜</div><div class="cardbody"><h3>'+escapeHtml(p.pseudo)+', '+p.age+' ans</h3><div class="muted">'+escapeHtml(p.city||"Ville non renseignée")+'</div><p>'+escapeHtml(p.bio||"Pas encore de description.")+'</p><div>'+((p.interests||[]).map(i=>'<span class="pill">'+escapeHtml(i)+'</span>').join(""))+'</div><div class="actions"><button class="btn primary" onclick="likeProfile(\'' + p.id + '\',\'' + escapeHtml(p.pseudo) + '\')">♥ J’aime</button><button class="btn soft" onclick="openMessage(\'' + p.id + '\',\'' + escapeHtml(p.pseudo) + '\')">Message</button></div></div></article>').join("");
+ }catch(e){msg.textContent=e.message||"Erreur de chargement des profils."}
+}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function uploadProfilePhoto(){
+ const status=document.getElementById("photo-status"),file=document.getElementById("profile-photo").files?.[0];
+ try{
+  if(!file)throw new Error("Choisissez une image à envoyer.");
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Format accepté : JPG, PNG ou WebP.");
+  if(file.size>5*1024*1024)throw new Error("La photo doit faire 5 Mo maximum.");
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");
+  status.textContent="Envoi de la photo…";
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=user.id+"/avatar."+ext;
+  const {error:uploadError}=await supabase.storage.from("profile-photos").upload(path,file,{upsert:true,contentType:file.type});
+  if(uploadError)throw uploadError;
+  const {data:publicUrl}=supabase.storage.from("profile-photos").getPublicUrl(path);
+  const {error:updateError}=await supabase.from("profiles").update({photo_url:publicUrl.publicUrl,updated_at:new Date().toISOString()}).eq("id",user.id);
+  if(updateError)throw updateError;
+  status.textContent="Photo de profil enregistrée.";await loadMyProfile();await loadMembers();
+ }catch(e){status.textContent=e.message||"Impossible d’envoyer la photo. Vérifiez le SQL Storage."}
+}
+async function saveProfile(){
+ const msg=document.getElementById("profile-edit-message");
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Vous devez être connecté.");
+  const bio=document.getElementById("profile-bio").value.trim();
+  const interests=document.getElementById("profile-interests").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+  const {error}=await supabase.from("profiles").update({bio,interests,updated_at:new Date().toISOString()}).eq("id",user.id);
+  if(error)throw error;msg.textContent="Profil enregistré.";await loadMyProfile();await loadMembers();
+ }catch(e){msg.textContent=e.message||"Enregistrement impossible."}
 }
 async function logout(){
-  try{await identity.logout();document.getElementById("member-area").classList.add("hidden");alert("Vous êtes déconnecté.");}
-  catch(e){alert(e.message||"Déconnexion impossible.");}
+ if(!supabase){alert("Configuration Supabase manquante.");return}
+ const {error}=await supabase.auth.signOut();if(error){alert(error.message);return}
+ document.getElementById("member-area").classList.add("hidden");document.getElementById("membres-reels").classList.add("hidden");alert("Vous êtes déconnecté.");
 }
 document.getElementById("auth-form").addEventListener("submit",async function(e){
-  e.preventDefault();
-  const msg=document.getElementById("auth-message"),button=document.getElementById("auth-submit");
-  const email=document.getElementById("auth-email").value.trim();
-  const password=document.getElementById("auth-password").value;
-  button.disabled=true;msg.textContent="Traitement en cours…";
-  try{
-    if(!identity) throw new Error("Le service d’authentification Netlify ne se charge pas. Rechargez la page.");
-    let user;
-    if(authMode==="signup"){
-      const pseudo=document.getElementById("auth-pseudo").value.trim();
-      const age=Number(document.getElementById("auth-age").value);
-      const city=document.getElementById("auth-city").value.trim();
-      if(pseudo.length<3||pseudo.length>20) throw new Error("Le pseudo doit contenir 3 à 20 caractères.");
-      if(!Number.isInteger(age)||age<18||age>99) throw new Error("Élan est réservé aux personnes majeures (18 à 99 ans).");
-      if(city.length<2) throw new Error("Indiquez votre ville.");
-      if(!/^[a-zA-Z0-9._-]{3,20}$/.test(pseudo))
-  throw new Error("Pseudo invalide. Utilisez 3 à 20 lettres, chiffres, point, tiret ou souligné.");
-const check=await fetch("/api/pseudo?pseudo="+encodeURIComponent(pseudo));
-if(!check.ok) throw new Error("Vérification du pseudo impossible. Vérifiez le déploiement des fonctions Netlify.");
-const available=await check.json();
-if(!available.available) throw new Error("Ce pseudo est déjà utilisé. Choisissez-en un autre.");
-      user=await identity.gotrue.signup(email,password,{data:{pseudo,age:String(age),city}});
-      msg.textContent="Compte envoyé ! Si Netlify demande une confirmation, ouvrez le lien reçu par e-mail puis connectez-vous.";
-      if(user && user.token){closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;loadMyProfile();}
-    }else{
-      user=await identity.gotrue.login(email,password);
-      closeAuth();document.getElementById("member-area").classList.remove("hidden");
-      document.getElementById("member-status").textContent="Connecté : "+email;loadMyProfile();
-    }
- }catch(err){
-  console.error("Erreur complète Identity :", err);
-  msg.textContent = err.message || err.msg || err.error_description || JSON.stringify(err) || "Erreur inconnue";
-  if(err.status) msg.textContent += " (HTTP "+err.status+")";
-}
-  finally{button.disabled=false}
+ e.preventDefault();const msg=document.getElementById("auth-message"),button=document.getElementById("auth-submit");
+ const email=document.getElementById("auth-email").value.trim(),password=document.getElementById("auth-password").value;
+ button.disabled=true;msg.textContent="Traitement en cours…";
+ try{
+  if(!supabase)throw new Error("La configuration Supabase n’est pas encore renseignée dans le code du site.");
+  if(authMode==="signup"){
+   const pseudo=document.getElementById("auth-pseudo").value.trim(),age=Number(document.getElementById("auth-age").value),city=document.getElementById("auth-city").value.trim();
+   if(!/^[a-zA-Z0-9._-]{3,20}$/.test(pseudo))throw new Error("Pseudo invalide : 3 à 20 lettres, chiffres, point, tiret ou souligné.");
+   if(!Number.isInteger(age)||age<18||age>99)throw new Error("Élan est réservé aux personnes majeures (18 à 99 ans).");
+   if(city.length<2)throw new Error("Indiquez votre ville.");
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{pseudo,age,city},emailRedirectTo:window.location.origin}});
+   if(error)throw error;
+   if(data.session){await ensureProfile(data.user);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;await loadMyProfile();await loadMembers();}
+   else msg.textContent="Inscription envoyée. Confirmez votre adresse avec le lien reçu par e-mail, puis revenez vous connecter pour activer votre profil.";
+  }else{
+   const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
+   await ensureProfile(data.user);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;await loadMyProfile();await loadMembers();
+  }
+ }catch(err){console.error("Supabase Auth:",err);msg.textContent=err.message||"Erreur lors de l’authentification."}
+ finally{button.disabled=false}
 });
-if(identity){
- identity.on("init",user=>{if(user){document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+(user.email||"membre");}});
- identity.on("logout",()=>document.getElementById("member-area").classList.add("hidden"));
+if(supabase){
+ supabase.auth.onAuthStateChange((event,session)=>{if(session?.user){document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+(session.user.email||"membre");loadMyProfile();loadMembers()}else if(event==="SIGNED_OUT"){document.getElementById("member-area").classList.add("hidden");document.getElementById("membres-reels").classList.add("hidden")}});
 }
 </script>
 </body>
