@@ -63,7 +63,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
  </div>
 </section>
 <section id="premium">
- <div class="banner"><div><h2>Élan Premium</h2><p>À terme : filtres avancés, mise en avant du profil et options exclusives.</p><p class="notice">Les fonctionnalités premium et les paiements ne sont pas encore activés.</p></div><div class="banner-actions"><button class="btn primary" onclick="alert('L’offre premium sera ouverte après mise en place du paiement sécurisé et des conditions d’utilisation.')">Découvrir l’offre</button><a class="support-btn" href="https://paypal.me/ElanRencontres" target="_blank" rel="noopener noreferrer">Soutenir Élan ❤️</a></div></div>
+ <div class="banner"><div><h2>Élan Premium</h2><p>À terme : filtres avancés, mise en avant du profil et options exclusives.</p><p class="notice">Abonnements mensuels proposés : Premium 9,99 € et VIP 19,99 €. Le paiement Stripe nécessite la configuration des clés dans Netlify. Les avantages Premium ne seront activés qu’après mise en place du webhook de confirmation.</p></div><div class="banner-actions"><button class="btn primary" onclick="startSubscription('premium')">Premium · 9,99 €/mois</button><button class="btn primary" onclick="startSubscription('vip')">VIP · 19,99 €/mois</button><a class="support-btn" href="https://paypal.me/ElanRencontres" target="_blank" rel="noopener noreferrer">Soutenir Élan ❤️</a></div></div>
 </section>
 <div class="notice">Les profils de la page d’accueil sont fictifs. Les comptes, profils membres, likes et messages privés sont prévus dans l’espace connecté via Supabase (après installation du SQL et tests). Le paiement Premium n’est pas activé. Avant un lancement public, ajoutez modération, signalement/blocage, sécurité, politique de confidentialité et conditions d’utilisation.</div>
 </main>
@@ -90,6 +90,15 @@ const supabaseReady = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.s
 const supabase = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let authMode = "signup";
 function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+async function startSubscription(plan){
+ try{
+  const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
+  if(!session)throw new Error("Connectez-vous ou créez un compte avant de souscrire.");
+  const response=await fetch("/.netlify/functions/create-checkout",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({plan})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"Impossible de démarrer le paiement.");
+  if(!result.url)throw new Error("Lien de paiement absent.");window.location.href=result.url;
+ }catch(e){alert(e.message||"Erreur lors de l’ouverture du paiement.")}
+}
 function like(name){alert("Le bouton J’aime sera connecté aux vrais profils après activation de la fonction likes.")}
 function readArticle(title){alert(title+"\\n\\nDes articles complets seront ajoutés avant publication.")}
 function openAuth(mode){authMode=mode||"signup";const overlay=document.getElementById("auth-overlay");overlay.style.display="flex";overlay.classList.remove("hidden");updateAuthForm()}
