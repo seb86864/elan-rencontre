@@ -1,5 +1,3 @@
-import { getUser } from "@supabase/supabase-js";
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": process.env.SITE_URL || "https://elan-rencontre.netlify.app",
   "Access-Control-Allow-Headers": "authorization, content-type",
