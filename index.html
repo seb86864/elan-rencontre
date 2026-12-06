@@ -83,8 +83,8 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
   Project Settings > API > Project URL et publishable key.
   N'utilisez JAMAIS la clé service_role dans cette page.
 */
-const SUPABASE_URL = "REMPLACER_PAR_URL_SUPABASE";
-const SUPABASE_ANON_KEY = "REMPLACER_PAR_CLE_PUBLISHABLE";
+const SUPABASE_URL = "https://dyfntcnbvxloxcmtjimj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_SU2RDzoZLFt7bEpEQmMqug_NTcCzS2h";
 const supabaseReady = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("REMPLACER") && !SUPABASE_ANON_KEY.includes("REMPLACER");
 const supabase = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let authMode = "signup";
@@ -137,9 +137,6 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
    if(!/^[a-zA-Z0-9._-]{3,20}$/.test(pseudo))throw new Error("Pseudo invalide : 3 à 20 lettres, chiffres, point, tiret ou souligné.");
    if(!Number.isInteger(age)||age<18||age>99)throw new Error("Élan est réservé aux personnes majeures (18 à 99 ans).");
    if(city.length<2)throw new Error("Indiquez votre ville.");
-   const {data:existing,error:checkError}=await supabase.from("profiles").select("id").ilike("pseudo",pseudo).limit(1);
-   if(checkError)throw new Error("Vérification du pseudo impossible : "+checkError.message);
-   if(existing?.length)throw new Error("Ce pseudo est déjà utilisé. Choisissez-en un autre.");
    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{pseudo,age,city},emailRedirectTo:window.location.origin}});
    if(error)throw error;
    if(data.session){await ensureProfile(data.user);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;await loadMyProfile();}
