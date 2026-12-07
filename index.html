@@ -140,13 +140,14 @@ async function loadInbox(){
  const list=document.getElementById("inbox-list"),status=document.getElementById("inbox-status");list.innerHTML="";status.textContent="Chargement des messages…";
  try{
   const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");
-  const {data,error}=await supabase.from("messages").select("from_user,to_user,body,created_at").or("from_user.eq."+user.id+",to_user.eq."+user.id).order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await supabase.from("messages").select("from_user,to_user,body,created_at,read_at").or("from_user.eq."+user.id+",to_user.eq."+user.id).order("created_at",{ascending:false}).limit(100);
   if(error)throw error;
   const ids=[...new Set((data||[]).map(m=>m.from_user===user.id?m.to_user:m.from_user))];
+  const unreadByUser={};(data||[]).forEach(m=>{if(m.to_user===user.id&&!m.read_at)unreadByUser[m.from_user]=(unreadByUser[m.from_user]||0)+1});
   if(!ids.length){status.textContent="Pas encore de conversation.";return}
   const {data:profiles,error:profileError}=await supabase.from("profiles").select("id,pseudo").in("id",ids);if(profileError)throw profileError;
   const names=Object.fromEntries((profiles||[]).map(p=>[p.id,p.pseudo]));
-  list.innerHTML=ids.map(id=>{const last=(data||[]).find(m=>m.from_user===id||m.to_user===id);return '<div style="padding:10px;border-bottom:1px solid #eee"><strong>'+escapeHtml(names[id]||"Membre")+'</strong><div class="muted">'+escapeHtml(last?.body||"Message")+'</div><button class="btn soft" onclick="openMessage(\''+id+'\',\''+escapeHtml(names[id]||"Membre")+'\')">Ouvrir</button></div>'}).join("");
+  list.innerHTML=ids.map(id=>{const last=(data||[]).find(m=>m.from_user===id||m.to_user===id);const unread=unreadByUser[id]||0;return '<div style="padding:10px;border-bottom:1px solid #eee"><strong>'+escapeHtml(names[id]||"Membre")+'</strong> '+(unread?'<span class="pill">'+unread+' non lu(s)</span>':'')+'<div class="muted">'+escapeHtml(last?.body||"Message")+'</div><button class="btn soft" onclick="openMessage(\\''+id+'\\',\\''+escapeHtml(names[id]||"Membre")+'\\')">Ouvrir</button></div>'}).join("");
   status.textContent=ids.length+" conversation(s).";
  }catch(e){status.textContent=e.message||"Impossible de charger la messagerie."}
 }
