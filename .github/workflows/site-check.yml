@@ -52,6 +52,10 @@ jobs:
           grep -q 'file_size_limit' supabase-safety-photos.sql
           grep -q "image/jpeg.*image/png.*image/webp" supabase-safety-photos.sql
           grep -q 'protect_message_content' supabase-setup.sql
+          grep -q 'return new;' supabase-setup.sql
+          grep -q '\\$\\$;' supabase-setup.sql
+          grep -q 'read_at' index.html
+          grep -q 'unreadByUser' index.html
           grep -q 'auth.uid() = to_user' supabase-setup.sql
           grep -q 'char_length(body) between 1 and 2000' supabase-setup.sql
           ! grep -q 'Members view reports' supabase-safety-photos.sql
