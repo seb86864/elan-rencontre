@@ -63,6 +63,7 @@ revoke all on function public.is_blocked_between(uuid, uuid) from public;
 grant execute on function public.is_blocked_between(uuid, uuid) to authenticated;
 
 -- Masque les profils lorsqu'un blocage existe dans l'un ou l'autre sens.
+drop policy if exists "Members can view profiles" on public.profiles;
 drop policy if exists "Members view profiles" on public.profiles;
 create policy "Members view profiles" on public.profiles
 for select to authenticated using (not public.is_blocked_between(auth.uid(), id));
