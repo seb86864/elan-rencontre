@@ -44,7 +44,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
  <div class="hero"><h1>Des rencontres.<br>De nouvelles idées.</h1><p>Un espace pour faire connaissance, découvrir des conseils et partager des centres d’intérêt. Tout commence par un clic.</p></div>
 </header>
 <main>
-<section id="member-area" class="hidden"><div class="card"><div class="cardbody"><h2>Mon espace Élan</h2><p id="member-status">Connecté</p><button class="btn soft" onclick="loadMyProfile()">Afficher mon profil</button><button class="btn soft" onclick="logout()">Déconnexion</button><div id="my-profile"></div><div style="margin-top:16px"><h3>Compléter mon profil</h3><label>Présentation<br><textarea id="profile-bio" maxlength="500" rows="3" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></textarea></label><label>Centres d’intérêt (séparés par des virgules)<br><input id="profile-interests" maxlength="250" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Photo de profil (JPG, PNG ou WebP, 5 Mo maximum)<br><input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><button class="btn soft" onclick="uploadProfilePhoto()">Téléverser ma photo</button><p id="photo-status" class="notice"></p><button class="btn primary" onclick="saveProfile()">Enregistrer mon profil</button><p id="profile-edit-message" class="notice"></p></div><div class="card" style="margin-top:16px"><div class="cardbody"><h3>Ma messagerie</h3><button class="btn soft" onclick="loadInbox()">Afficher mes conversations</button><div id="inbox-list"></div><p id="inbox-status" class="notice"></p></div></div></div></div></section>
+<section id="member-area" class="hidden"><div class="card"><div class="cardbody"><h2>Mon espace Élan</h2><p id="member-status">Connecté</p><button class="btn soft" onclick="loadBlocks()">Gérer mes membres bloqués</button><div id="blocks-list"></div><button class="btn soft" onclick="loadMyProfile()">Afficher mon profil</button><button class="btn soft" onclick="logout()">Déconnexion</button><div id="my-profile"></div><div style="margin-top:16px"><h3>Compléter mon profil</h3><label>Présentation<br><textarea id="profile-bio" maxlength="500" rows="3" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></textarea></label><label>Centres d’intérêt (séparés par des virgules)<br><input id="profile-interests" maxlength="250" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Photo de profil (JPG, PNG ou WebP, 5 Mo maximum)<br><input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><button class="btn soft" onclick="uploadProfilePhoto()">Téléverser ma photo</button><p id="photo-status" class="notice"></p><button class="btn primary" onclick="saveProfile()">Enregistrer mon profil</button><p id="profile-edit-message" class="notice"></p></div><div class="card" style="margin-top:16px"><div class="cardbody"><h3>Ma messagerie</h3><button class="btn soft" onclick="loadInbox()">Afficher mes conversations</button><div id="inbox-list"></div><p id="inbox-status" class="notice"></p></div></div></div></div></section>
 <section id="membres-reels" class="hidden"><div class="sectionhead"><div><h2>Membres Élan</h2><p>Profils réels de la communauté (visible après connexion).</p></div><button class="btn soft" onclick="loadMembers()">Actualiser</button></div><div id="members-grid" class="grid"></div><p id="members-message" class="notice"></p></section>
 <section id="rencontres">
  <div class="sectionhead"><div><h2>Profils à découvrir</h2><p>Exemples de profils pour la maquette — pas de vrais membres.</p></div></div>
@@ -159,6 +159,23 @@ async function likeProfile(profileId,pseudo){
   if(error?.code==="23505"){alert("Vous avez déjà aimé ce profil.");return}
   if(error)throw error;alert("J’aime envoyé à "+pseudo+" 💜");
  }catch(e){alert(e.message||"Impossible d’envoyer le J’aime. Vérifiez que le script SQL a bien été exécuté.")}
+}
+async function loadBlocks(){
+ const box=document.getElementById("blocks-list");box.textContent="Chargement des blocages…";
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");
+  const {data:blocks,error}=await supabase.from("blocks").select("blocked").eq("blocker",user.id);if(error)throw error;
+  const ids=(blocks||[]).map(b=>b.blocked);if(!ids.length){box.textContent="Vous n’avez bloqué aucun membre.";return}
+  const {data:profiles,error:profileError}=await supabase.from("profiles").select("id,pseudo").in("id",ids);if(profileError)throw profileError;
+  box.innerHTML=(profiles||[]).map(p=>'<p>'+escapeHtml(p.pseudo)+' <button class="btn soft" onclick="unblockProfile(\''+p.id+'\')">Débloquer</button></p>').join("")||"Liste de blocage chargée.";
+ }catch(e){box.textContent=e.message||"Impossible de charger les blocages."}
+}
+async function unblockProfile(profileId){
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");
+  const {error}=await supabase.from("blocks").delete().eq("blocker",user.id).eq("blocked",profileId);if(error)throw error;
+  await loadBlocks();await loadMembers();
+ }catch(e){alert(e.message||"Impossible de débloquer ce membre.")}
 }
 async function reportProfile(profileId){
  try{
