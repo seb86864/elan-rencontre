@@ -74,7 +74,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 <div id="auth-overlay" class="hidden" style="position:fixed;inset:0;background:#1f123dcc;z-index:20;display:none;align-items:center;justify-content:center;padding:18px">
  <div class="card" style="width:min(100%,480px);padding:24px;position:relative"><button onclick="closeAuth()" style="position:absolute;right:15px;top:15px;border:0;background:#f3e8ff;border-radius:20px;padding:8px 12px">Fermer ✕</button><h2 id="auth-title">Créer un compte</h2><p class="muted">Élan Rencontre est réservé aux personnes majeures (18 ans et plus).</p>
  <form id="auth-form"><label>Email<br><input id="auth-email" type="email" required autocomplete="email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Mot de passe (8 caractères minimum)<br><input id="auth-password" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label>
- <div id="signup-fields"><label>Pseudo (3 à 20 caractères)<br><input id="auth-pseudo" maxlength="20" pattern="[A-Za-z0-9_.-]{3,20}" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Âge<br><input id="auth-age" type="number" min="18" max="120" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Ville<br><input id="auth-city" maxlength="80" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label></div>
+ <div id="signup-fields"><label>Pseudo (3 à 20 caractères)<br><input id="auth-pseudo" maxlength="20" pattern="[A-Za-z0-9_.-]{3,20}" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Âge<br><input id="auth-age" type="number" min="18" max="99" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Ville<br><input id="auth-city" maxlength="80" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label></div>
  <button class="btn primary full" id="auth-submit" type="submit">Créer mon compte</button><p id="auth-message" role="status" class="notice"></p></form><button class="btn soft full" style="margin-top:10px" onclick="switchAuth()" id="auth-switch">Déjà un compte ? Se connecter</button><button class="btn soft full hidden" style="margin-top:8px" onclick="resetPassword()" id="reset-password-button">Mot de passe oublié ?</button></div></div>
 <!-- Supabase JS: authentification et profils -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -105,14 +105,14 @@ function openAuth(mode){authMode=mode||"signup";const overlay=document.getElemen
 function closeAuth(){document.getElementById("auth-overlay").style.display="none"}
 function switchAuth(){authMode=authMode==="signup"?"login":"signup";updateAuthForm()}
 function updateAuthForm(){
- const signup=authMode==="signup";
- document.getElementById("auth-title").textContent=signup?"Créer un compte":"Connexion";
+ const signup=authMode==="signup";const recovery=authMode==="recovery";
+ document.getElementById("auth-title").textContent=signup?"Créer un compte":recovery?"Choisir un nouveau mot de passe":"Connexion";
  document.getElementById("signup-fields").style.display=signup?"block":"none";
  ["auth-pseudo","auth-age","auth-city"].forEach(id=>document.getElementById(id).required=signup);
  document.getElementById("auth-password").autocomplete=signup?"new-password":"current-password";
- document.getElementById("auth-submit").textContent=signup?"Créer mon compte":"Se connecter";
- document.getElementById("auth-switch").textContent=signup?"Déjà un compte ? Se connecter":"Pas encore de compte ? S’inscrire";
- document.getElementById("reset-password-button").classList.toggle("hidden",signup);
+ document.getElementById("auth-submit").textContent=signup?"Créer mon compte":recovery?"Enregistrer le nouveau mot de passe":"Se connecter";
+ document.getElementById("auth-switch").textContent=signup?"Déjà un compte ? Se connecter":recovery?"Retour à la connexion":"Pas encore de compte ? S’inscrire";document.getElementById("auth-switch").classList.toggle("hidden",recovery);
+ document.getElementById("reset-password-button").classList.toggle("hidden",signup||recovery);
  document.getElementById("auth-message").textContent="";
 }
 async function resetPassword(){const msg=document.getElementById("auth-message");const email=document.getElementById("auth-email").value.trim();if(!email){msg.textContent="Saisissez votre adresse e-mail dans le champ Email.";return}try{if(!supabase)throw new Error("Configuration Supabase manquante.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});if(error)throw error;msg.textContent="Si cette adresse est associée à un compte, un e-mail de réinitialisation vient d’être envoyé. Vérifiez aussi vos courriers indésirables."}catch(e){msg.textContent=e.message||"Impossible de demander la réinitialisation."}}
@@ -227,7 +227,7 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
  finally{button.disabled=false}
 });
 if(supabase){
- supabase.auth.onAuthStateChange((event,session)=>{if(session?.user){document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+(session.user.email||"membre");loadMyProfile();loadMembers()}else if(event==="SIGNED_OUT"){document.getElementById("member-area").classList.add("hidden");document.getElementById("membres-reels").classList.add("hidden")}});
+ supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){openAuth("recovery");return}if(session?.user){document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+(session.user.email||"membre");loadMyProfile();loadMembers()}else if(event==="SIGNED_OUT"){document.getElementById("member-area").classList.add("hidden");document.getElementById("membres-reels").classList.add("hidden")}});
 }
 </script>
 </body>
