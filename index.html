@@ -147,7 +147,7 @@ async function loadInbox(){
   if(!ids.length){status.textContent="Pas encore de conversation.";return}
   const {data:profiles,error:profileError}=await supabase.from("profiles").select("id,pseudo").in("id",ids);if(profileError)throw profileError;
   const names=Object.fromEntries((profiles||[]).map(p=>[p.id,p.pseudo]));
-  list.innerHTML=ids.map(id=>{const last=(data||[]).find(m=>m.from_user===id||m.to_user===id);const unread=unreadByUser[id]||0;return '<div style="padding:10px;border-bottom:1px solid #eee"><strong>'+escapeHtml(names[id]||"Membre")+'</strong> '+(unread?'<span class="pill">'+unread+' non lu(s)</span>':'')+'<div class="muted">'+escapeHtml(last?.body||"Message")+'</div><button class="btn soft" onclick="openMessage(\\''+id+'\\',\\''+escapeHtml(names[id]||"Membre")+'\\')">Ouvrir</button></div>'}).join("");
+  list.innerHTML=ids.map(id=>{const last=(data||[]).find(m=>m.from_user===id||m.to_user===id);const unread=unreadByUser[id]||0;return '<div style="padding:10px;border-bottom:1px solid #eee"><strong>'+escapeHtml(names[id]||"Membre")+'</strong> '+(unread?'<span class="pill">'+unread+' non lu(s)</span>':'')+'<div class="muted">'+escapeHtml(last?.body||"Message")+'</div><button class="btn soft" onclick="openMessage(&quot;'+id+'&quot;,&quot;'+escapeHtml(names[id]||"Membre")+'&quot;)">Ouvrir</button></div>'}).join("");
   status.textContent=ids.length+" conversation(s).";
  }catch(e){status.textContent=e.message||"Impossible de charger la messagerie."}
 }
