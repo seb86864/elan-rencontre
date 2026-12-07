@@ -49,7 +49,7 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select case
     when auth.uid() is null or (auth.uid() <> user_a and auth.uid() <> user_b) then false
     else exists (
@@ -58,7 +58,7 @@ as $
          or (blocker = user_b and blocked = user_a)
     )
   end;
-$;
+$$;
 revoke all on function public.is_blocked_between(uuid, uuid) from public;
 grant execute on function public.is_blocked_between(uuid, uuid) to authenticated;
 
