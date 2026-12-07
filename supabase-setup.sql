@@ -67,9 +67,13 @@ begin
      or new.body <> old.body or new.created_at <> old.created_at then
     raise exception 'Le contenu et les participants d’un message sont immuables.';
   end if;
+  if new.read_at is distinct from old.read_at and
+     (auth.uid() <> old.to_user or old.read_at is not null or new.read_at is null) then
+    raise exception 'Seul le destinataire peut marquer un message non lu comme lu.';
+  end if;
   return new;
 end;
-$$;
+$;
 drop trigger if exists protect_message_content on public.messages;
 create trigger protect_message_content before update on public.messages
 for each row execute function public.protect_message_content();
