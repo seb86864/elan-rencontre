@@ -120,7 +120,7 @@ async function ensureProfile(user){
  const meta=user.user_metadata||{};
  if(!meta.pseudo||!meta.age) return;
  const row={id:user.id,pseudo:meta.pseudo,age:Number(meta.age),city:meta.city||"",bio:meta.bio||"",interests:meta.interests||[]};
- const {error}=await supabase.from("profiles").upsert(row,{onConflict:"id"});
+ const {error}=await supabase.from("profiles").upsert(row,{onConflict:"id",ignoreDuplicates:true});
  if(error) throw error;
 }
 async function loadMyProfile(){
@@ -128,9 +128,9 @@ async function loadMyProfile(){
  try{
   const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous pour consulter votre profil.");
   await ensureProfile(user);
-  const {data,error}=await supabase.from("profiles").select("pseudo,age,city,bio,interests").eq("id",user.id).maybeSingle();
+  const {data,error}=await supabase.from("profiles").select("pseudo,age,city,bio,interests,photo_url").eq("id",user.id).maybeSingle();
   if(error)throw error;if(!data){box.textContent="Profil non encore créé. Reconnectez-vous après confirmation de l’adresse e-mail.";return}
-  box.textContent=data.pseudo+" · "+data.age+" ans · "+data.city+" — "+(data.bio||"Pas encore de description.")+(data.interests?.length?" · "+data.interests.join(", "):"");document.getElementById("profile-bio").value=data.bio||"";document.getElementById("profile-interests").value=(data.interests||[]).join(", ");
+  box.innerHTML=(data.photo_url?'<img src="'+escapeHtml(data.photo_url)+'" alt="Photo de profil" style="width:80px;height:80px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:12px"> ':"")+escapeHtml(data.pseudo)+" · "+data.age+" ans · "+escapeHtml(data.city)+" — "+escapeHtml(data.bio||"Pas encore de description.")+(data.interests?.length?" · "+data.interests.map(escapeHtml).join(", "):"");document.getElementById("profile-bio").value=data.bio||"";document.getElementById("profile-interests").value=(data.interests||[]).join(", ");
  }catch(e){box.textContent=e.message||"Impossible de charger le profil."}
 }
 async function loadInbox(){
