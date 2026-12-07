@@ -153,7 +153,18 @@ async function loadInbox(){
 let conversationUserId=null,conversationPseudo="";
 async function openMessage(userId,pseudo){conversationUserId=userId;conversationPseudo=pseudo;document.getElementById("message-title").textContent="Message à "+pseudo;document.getElementById("message-overlay").style.display="flex";document.getElementById("message-overlay").classList.remove("hidden");document.getElementById("message-status").textContent="";await loadConversation()}
 function closeMessage(){document.getElementById("message-overlay").style.display="none"}
-async function loadConversation(){const box=document.getElementById("conversation");box.textContent="Chargement…";try{const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");const {data,error}=await supabase.from("messages").select("id,from_user,to_user,body,created_at").or("and(from_user.eq."+user.id+",to_user.eq."+conversationUserId+"),and(from_user.eq."+conversationUserId+",to_user.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);if(error)throw error;box.innerHTML=(data||[]).map(m=>'<div style="text-align:'+(m.from_user===user.id?'right':'left')+';margin:8px 0"><span style="display:inline-block;background:'+(m.from_user===user.id?'#ede9fe':'#fce7f3')+';padding:9px 12px;border-radius:12px;max-width:90%;overflow-wrap:anywhere">'+escapeHtml(m.body)+'</span><div class="muted">'+new Date(m.created_at).toLocaleString("fr-FR")+'</div></div>').join("")||"Aucun message pour le moment.";box.scrollTop=box.scrollHeight}catch(e){box.textContent=e.message||"Impossible de charger la conversation."}}
+async function loadConversation(){
+ const box=document.getElementById("conversation");box.textContent="Chargement…";
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");
+  const {data,error}=await supabase.from("messages").select("id,from_user,to_user,body,created_at,read_at").or("and(from_user.eq."+user.id+",to_user.eq."+conversationUserId+"),and(from_user.eq."+conversationUserId+",to_user.eq."+user.id+")").order("created_at",{ascending:true}).limit(100);
+  if(error)throw error;
+  const unread=(data||[]).filter(m=>m.to_user===user.id&&!m.read_at).map(m=>m.id);
+  if(unread.length){const {error:readError}=await supabase.from("messages").update({read_at:new Date().toISOString()}).in("id",unread).eq("to_user",user.id).is("read_at",null);if(readError)throw readError;}
+  box.innerHTML=(data||[]).map(m=>'<div style="text-align:'+(m.from_user===user.id?'right':'left')+';margin:8px 0"><span style="display:inline-block;background:'+(m.from_user===user.id?'#ede9fe':'#fce7f3')+';padding:9px 12px;border-radius:12px;max-width:90%;overflow-wrap:anywhere">'+escapeHtml(m.body)+'</span><div class="muted">'+new Date(m.created_at).toLocaleString("fr-FR")+'</div></div>').join("")||"Aucun message pour le moment.";
+  box.scrollTop=box.scrollHeight;
+ }catch(e){box.textContent=e.message||"Impossible de charger la conversation."}
+}
 async function sendMessage(){const body=document.getElementById("message-body").value.trim(),status=document.getElementById("message-status");if(!body){status.textContent="Écrivez un message avant l’envoi.";return}try{const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");const {error}=await supabase.from("messages").insert({from_user:user.id,to_user:conversationUserId,body});if(error)throw error;document.getElementById("message-body").value="";status.textContent="Message envoyé.";await loadConversation()}catch(e){status.textContent=e.message||"Envoi impossible. Vérifiez que le script SQL de messagerie est exécuté."}}
 async function likeProfile(profileId,pseudo){
  try{
