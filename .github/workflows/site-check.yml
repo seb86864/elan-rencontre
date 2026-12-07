@@ -21,7 +21,9 @@ jobs:
           scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.S|re.I)
           inline = [s for s in scripts if s.strip()]
           Path("/tmp/elan-inline.js").write_text("\n".join(inline), encoding="utf-8")
-          if not inline:\n              raise SystemExit("No inline JavaScript found; syntax check would be meaningless")\n          print(f"Extracted {len(inline)} inline script(s)")
+          if not inline:
+              raise SystemExit("No inline JavaScript found; syntax check would be meaningless")
+          print(f"Extracted {len(inline)} inline script(s)")
           PY
           node --check /tmp/elan-inline.js
       - name: Check required project files
