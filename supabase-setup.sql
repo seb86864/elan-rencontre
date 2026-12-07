@@ -3,7 +3,7 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   pseudo text not null unique,
-  age integer not null check (age between 18 and 120),
+  age integer not null check (age between 18 and 99),
   city text not null default '',
   bio text not null default '',
   interests text[] not null default '{}',
