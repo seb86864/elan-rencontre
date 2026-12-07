@@ -60,6 +60,7 @@ jobs:
           grep -Fq '$$;' supabase-setup.sql
           grep -q 'read_at' index.html
           grep -q 'unreadByUser' index.html
+          grep -q 'p.pseudo.replace' index.html
           grep -q 'auth.uid() = to_user' supabase-setup.sql
           grep -q 'char_length(body) between 1 and 2000' supabase-setup.sql
           ! grep -q 'Members view reports' supabase-safety-photos.sql
