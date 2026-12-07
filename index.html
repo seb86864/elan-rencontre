@@ -222,6 +222,7 @@ async function uploadProfilePhoto(){
   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Format accepté : JPG, PNG ou WebP.");
   if(file.size>5*1024*1024)throw new Error("La photo doit faire 5 Mo maximum.");
   const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous.");
+  const {data:profile,error:profileError}=await supabase.from("profiles").select("id").eq("id",user.id).maybeSingle();if(profileError)throw profileError;if(!profile)throw new Error("Enregistrez d’abord votre profil, puis téléversez votre photo.");
   status.textContent="Envoi de la photo…";
   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=user.id+"/avatar."+ext;
   const {error:uploadError}=await supabase.storage.from("profile-photos").upload(path,file,{upsert:true,contentType:file.type});
