@@ -189,7 +189,7 @@ async function reportProfile(profileId){
  }catch(e){alert(e.message||"Impossible d’envoyer le signalement. Vérifiez le script de sécurité Supabase.");}
 }
 async function blockProfile(profileId,pseudo){
- if(!confirm("Bloquer "+pseudo+" ? Vous pourrez gérer les blocages dans la base Supabase. Cette action masque pas encore automatiquement son profil."))return;
+ if(!confirm("Bloquer "+pseudo+" ? Son profil sera masqué dans votre liste et les likes/messages seront empêchés dans les deux sens."))return;
  try{
   const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous pour bloquer un profil.");
   const {error}=await supabase.from("blocks").insert({blocker:user.id,blocked:profileId});
