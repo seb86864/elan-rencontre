@@ -149,6 +149,7 @@ grant execute on function public.is_blocked_between(uuid, uuid) to authenticated
 -- Retire les anciennes règles publiques permissives, puis masque les profils en cas de blocage mutuel.
 drop policy if exists "Members view profiles" on public.profiles;
 drop policy if exists "Members can view profiles" on public.profiles;
+drop policy if exists "Members view profiles unless blocked" on public.profiles;
 create policy "Members view profiles unless blocked" on public.profiles
 for select to authenticated using (
   auth.uid() = id or not public.is_blocked_between(auth.uid(), id)
