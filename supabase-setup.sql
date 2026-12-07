@@ -122,8 +122,10 @@ create table if not exists public.reports (
   reason text not null check (reason in ('fake_profile','harassment','inappropriate_photo','spam','other')),
   details text not null default '' check (char_length(details) <= 1000),
   created_at timestamptz not null default now(),
+  status text not null default 'pending' check (status in ('pending','reviewed','actioned')),
   constraint reports_no_self check (reporter <> reported)
 );
+create index if not exists reports_pending_idx on public.reports (status, created_at);
 alter table public.reports enable row level security;
 drop policy if exists "Members submit own reports" on public.reports;
 create policy "Members submit own reports" on public.reports for insert to authenticated with check (auth.uid() = reporter and reporter <> reported);
