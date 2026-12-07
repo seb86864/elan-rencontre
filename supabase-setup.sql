@@ -92,3 +92,66 @@ with check (bucket_id = 'profile-photos' and (storage.foldername(name))[1] = aut
 drop policy if exists "Members delete own profile photos" on storage.objects;
 create policy "Members delete own profile photos" on storage.objects
 for delete to authenticated using (bucket_id = 'profile-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+
+-- Blocages et signalements : tables nécessaires aux fonctions de modération de l'application.
+create table if not exists public.blocks (
+  id bigint generated always as identity primary key,
+  blocker uuid not null references auth.users(id) on delete cascade,
+  blocked uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  constraint blocks_no_self check (blocker <> blocked),
+  constraint blocks_unique_pair unique (blocker, blocked)
+);
+alter table public.blocks enable row level security;
+drop policy if exists "Members view own blocks" on public.blocks;
+create policy "Members view own blocks" on public.blocks for select to authenticated using (auth.uid() = blocker);
+drop policy if exists "Members create own blocks" on public.blocks;
+create policy "Members create own blocks" on public.blocks for insert to authenticated with check (auth.uid() = blocker and blocker <> blocked);
+drop policy if exists "Members remove own blocks" on public.blocks;
+create policy "Members remove own blocks" on public.blocks for delete to authenticated using (auth.uid() = blocker);
+
+create table if not exists public.reports (
+  id bigint generated always as identity primary key,
+  reporter uuid not null references auth.users(id) on delete cascade,
+  reported uuid not null references auth.users(id) on delete cascade,
+  reason text not null check (reason in ('fake_profile','harassment','inappropriate_photo','spam','other')),
+  details text not null default '' check (char_length(details) <= 1000),
+  created_at timestamptz not null default now(),
+  constraint reports_no_self check (reporter <> reported)
+);
+alter table public.reports enable row level security;
+drop policy if exists "Members submit own reports" on public.reports;
+create policy "Members submit own reports" on public.reports for insert to authenticated with check (auth.uid() = reporter and reporter <> reported);
+drop policy if exists "Members view own reports" on public.reports;
+create policy "Members view own reports" on public.reports for select to authenticated using (auth.uid() = reporter);
+
+-- Fonction sécurisée : seules les deux personnes concernées peuvent vérifier un blocage.
+create or replace function public.is_blocked_between(user_a uuid, user_b uuid)
+returns boolean language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.blocks
+    where (blocker = user_a and blocked = user_b)
+       or (blocker = user_b and blocked = user_a)
+  )
+  and (auth.uid() = user_a or auth.uid() = user_b);
+$$;
+revoke all on function public.is_blocked_between(uuid, uuid) from public;
+grant execute on function public.is_blocked_between(uuid, uuid) to authenticated;
+
+-- Retire les anciennes règles publiques permissives, puis masque les profils en cas de blocage mutuel.
+drop policy if exists "Members view profiles" on public.profiles;
+drop policy if exists "Members can view profiles" on public.profiles;
+create policy "Members view profiles unless blocked" on public.profiles
+for select to authenticated using (
+  auth.uid() = id or not public.is_blocked_between(auth.uid(), id)
+);
+
+-- Interdit likes et messages si l'un des deux membres a bloqué l'autre.
+drop policy if exists "Members send own likes" on public.likes;
+create policy "Members send own likes" on public.likes for insert to authenticated
+with check (auth.uid() = from_user and from_user <> to_user and not public.is_blocked_between(from_user, to_user));
+drop policy if exists "Members send private messages" on public.messages;
+create policy "Members send private messages" on public.messages for insert to authenticated
+with check (auth.uid() = from_user and from_user <> to_user and not public.is_blocked_between(from_user, to_user));
