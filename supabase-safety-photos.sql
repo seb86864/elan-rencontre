@@ -66,7 +66,7 @@ grant execute on function public.is_blocked_between(uuid, uuid) to authenticated
 drop policy if exists "Members can view profiles" on public.profiles;
 drop policy if exists "Members view profiles" on public.profiles;
 create policy "Members view profiles" on public.profiles
-for select to authenticated using (not public.is_blocked_between(auth.uid(), id));
+for select to authenticated using (auth.uid() = id or not public.is_blocked_between(auth.uid(), id));
 
 -- Un blocage empêche les likes et messages dans les deux sens.
 drop policy if exists "Members send own likes" on public.likes;
@@ -92,6 +92,7 @@ create table if not exists public.reports (
   status text not null default 'pending' check (status in ('pending','reviewed','actioned')),
   constraint reports_no_self check (reporter <> reported)
 );
+alter table public.reports add column if not exists status text not null default 'pending' check (status in ('pending','reviewed','actioned'));
 create index if not exists reports_pending_idx on public.reports (status, created_at);
 alter table public.reports enable row level security;
 drop policy if exists "Members submit own reports" on public.reports;
