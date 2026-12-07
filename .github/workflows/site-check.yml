@@ -47,7 +47,9 @@ jobs:
           grep -q 'error.code!=="23505"' index.html
           grep -q 'Ce pseudo est déjà utilisé. Choisissez-en un autre.' index.html
           grep -q 'drop policy if exists "Members can view profiles"' supabase-safety-photos.sql
-          grep -q 'not public.is_blocked_between(auth.uid(), id)' supabase-safety-photos.sql
+          grep -q 'auth.uid() = id or not public.is_blocked_between(auth.uid(), id)' supabase-safety-photos.sql
+          grep -q "status text not null default 'pending'" supabase-setup.sql
+          grep -q 'add column if not exists status text' supabase-safety-photos.sql
           grep -q 'not public.is_blocked_between(from_user, to_user)' supabase-safety-photos.sql
           grep -q 'file_size_limit' supabase-safety-photos.sql
           grep -q "image/jpeg.*image/png.*image/webp" supabase-safety-photos.sql
