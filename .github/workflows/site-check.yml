@@ -41,4 +41,4 @@ jobs:
           grep -q "async function reportProfile" index.html
           grep -q "async function blockProfile" index.html
           grep -q "async function unblockProfile" index.html
-          grep -q "authMode===\\"recovery\\" " index.html || grep -q "authMode===\\"recovery\\"{" index.html
+          grep -q 'authMode==="recovery"' index.html
