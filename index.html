@@ -181,8 +181,9 @@ async function unblockProfile(profileId){
 async function reportProfile(profileId){
  try{
   const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous pour signaler un profil.");
-  const reason=prompt("Motif du signalement : fake_profile, harassment, inappropriate_photo, spam ou other","other");if(!reason)return;
-  const allowed=["fake_profile","harassment","inappropriate_photo","spam","other"];if(!allowed.includes(reason))throw new Error("Motif non reconnu. Utilisez : fake_profile, harassment, inappropriate_photo, spam ou other.");
+  const choice=prompt("Motif du signalement :\n1 - Faux profil\n2 - Harcèlement\n3 - Photo inappropriée\n4 - Spam\n5 - Autre","5");if(!choice)return;
+  const reasons={"1":"fake_profile","2":"harassment","3":"inappropriate_photo","4":"spam","5":"other"};
+  const reason=reasons[choice.trim()];if(!reason)throw new Error("Choisissez un numéro de 1 à 5.");
   const details=prompt("Précisions (facultatif, 1000 caractères maximum)","")||"";
   if(details.length>1000)throw new Error("Le texte du signalement dépasse 1000 caractères.");
   const {error}=await supabase.from("reports").insert({reporter:user.id,reported:profileId,reason,details});
@@ -195,7 +196,7 @@ async function blockProfile(profileId,pseudo){
   const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous pour bloquer un profil.");
   const {error}=await supabase.from("blocks").insert({blocker:user.id,blocked:profileId});
   if(error?.code==="23505"){alert("Ce membre est déjà bloqué.");return}
-  if(error)throw error;alert("Membre bloqué.");
+  if(error)throw error;alert("Membre bloqué.");await loadMembers();
  }catch(e){alert(e.message||"Impossible de bloquer ce profil. Vérifiez le script de sécurité Supabase.");}
 }
 async function loadMembers(){
