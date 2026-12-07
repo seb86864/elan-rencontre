@@ -49,3 +49,9 @@ jobs:
           grep -q 'drop policy if exists "Members can view profiles"' supabase-safety-photos.sql
           grep -q 'not public.is_blocked_between(auth.uid(), id)' supabase-safety-photos.sql
           grep -q 'not public.is_blocked_between(from_user, to_user)' supabase-safety-photos.sql
+          grep -q 'file_size_limit' supabase-safety-photos.sql
+          grep -q "image/jpeg.*image/png.*image/webp" supabase-safety-photos.sql
+          grep -q 'protect_message_content' supabase-setup.sql
+          grep -q 'auth.uid() = to_user' supabase-setup.sql
+          grep -q 'char_length(body) between 1 and 2000' supabase-setup.sql
+          ! grep -q 'Members view reports' supabase-safety-photos.sql
