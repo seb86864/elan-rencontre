@@ -211,7 +211,7 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
  try{
   if(!supabase)throw new Error("La configuration Supabase n’est pas encore renseignée dans le code du site.");
   if(authMode==="recovery"){
-   const {error}=await supabase.auth.updateUser({password});if(error)throw error;msg.textContent="Mot de passe modifié. Vous pouvez maintenant vous connecter.";authMode="login";updateAuthForm();
+   const {error}=await supabase.auth.updateUser({password});if(error)throw error;authMode="login";updateAuthForm();msg.textContent="Mot de passe modifié. Vous pouvez maintenant vous connecter.";
   }else if(authMode==="signup"){
    const pseudo=document.getElementById("auth-pseudo").value.trim(),age=Number(document.getElementById("auth-age").value),city=document.getElementById("auth-city").value.trim();
    if(!/^[a-zA-Z0-9._-]{3,20}$/.test(pseudo))throw new Error("Pseudo invalide : 3 à 20 caractères : lettres non accentuées, chiffres, point, tiret ou souligné.");
