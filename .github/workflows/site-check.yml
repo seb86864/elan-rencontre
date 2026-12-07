@@ -65,6 +65,8 @@ jobs:
           grep -q 'email not confirmed' index.html
           grep -q 'user already registered' index.html
           grep -q 'too many requests' index.html
+          grep -q 'window.supabase?.createClient' index.html
+          grep -q 'Le service de connexion n’a pas pu se charger' index.html
           grep -q 'auth.uid() = to_user' supabase-setup.sql
           grep -q 'char_length(body) between 1 and 2000' supabase-setup.sql
           ! grep -q 'Members view reports' supabase-safety-photos.sql
