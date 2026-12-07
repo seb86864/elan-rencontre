@@ -160,6 +160,26 @@ async function likeProfile(profileId,pseudo){
   if(error)throw error;alert("J’aime envoyé à "+pseudo+" 💜");
  }catch(e){alert(e.message||"Impossible d’envoyer le J’aime. Vérifiez que le script SQL a bien été exécuté.")}
 }
+async function reportProfile(profileId){
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous pour signaler un profil.");
+  const reason=prompt("Motif du signalement : fake_profile, harassment, inappropriate_photo, spam ou other","other");if(!reason)return;
+  const allowed=["fake_profile","harassment","inappropriate_photo","spam","other"];if(!allowed.includes(reason))throw new Error("Motif non reconnu. Utilisez : fake_profile, harassment, inappropriate_photo, spam ou other.");
+  const details=prompt("Précisions (facultatif, 1000 caractères maximum)","")||"";
+  if(details.length>1000)throw new Error("Le texte du signalement dépasse 1000 caractères.");
+  const {error}=await supabase.from("reports").insert({reporter:user.id,reported:profileId,reason,details});
+  if(error)throw error;alert("Signalement envoyé. Il sera examiné par l’administrateur.");
+ }catch(e){alert(e.message||"Impossible d’envoyer le signalement. Vérifiez le script de sécurité Supabase.");}
+}
+async function blockProfile(profileId,pseudo){
+ if(!confirm("Bloquer "+pseudo+" ? Vous pourrez gérer les blocages dans la base Supabase. Cette action masque pas encore automatiquement son profil."))return;
+ try{
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error("Connectez-vous pour bloquer un profil.");
+  const {error}=await supabase.from("blocks").insert({blocker:user.id,blocked:profileId});
+  if(error?.code==="23505"){alert("Ce membre est déjà bloqué.");return}
+  if(error)throw error;alert("Membre bloqué.");
+ }catch(e){alert(e.message||"Impossible de bloquer ce profil. Vérifiez le script de sécurité Supabase.");}
+}
 async function loadMembers(){
  const grid=document.getElementById("members-grid"),msg=document.getElementById("members-message");grid.innerHTML="";msg.textContent="Chargement des membres…";
  try{
@@ -168,7 +188,7 @@ async function loadMembers(){
   if(error)throw error;
   if(!data?.length){msg.textContent="Aucun autre profil pour le moment. Invitez des membres à rejoindre Élan.";return}
   msg.textContent=data.length+" profil(s) affiché(s).";
-  grid.innerHTML=data.map(p=>'<article class="card"><div class="profile-art">'+(p.photo_url?'<img src="'+escapeHtml(p.photo_url)+'" alt="Photo de '+escapeHtml(p.pseudo)+'" style="width:100%;height:100%;object-fit:cover">':"💜")+'</div><div class="cardbody"><h3>'+escapeHtml(p.pseudo)+', '+p.age+' ans</h3><div class="muted">'+escapeHtml(p.city||"Ville non renseignée")+'</div><p>'+escapeHtml(p.bio||"Pas encore de description.")+'</p><div>'+((p.interests||[]).map(i=>'<span class="pill">'+escapeHtml(i)+'</span>').join(""))+'</div><div class="actions"><button class="btn primary" onclick="likeProfile(\'' + p.id + '\',\'' + escapeHtml(p.pseudo) + '\')">♥ J’aime</button><button class="btn soft" onclick="openMessage(\'' + p.id + '\',\'' + escapeHtml(p.pseudo) + '\')">Message</button></div></div></article>').join("");
+  grid.innerHTML=data.map(p=>'<article class="card"><div class="profile-art">'+(p.photo_url?'<img src="'+escapeHtml(p.photo_url)+'" alt="Photo de '+escapeHtml(p.pseudo)+'" style="width:100%;height:100%;object-fit:cover">':"💜")+'</div><div class="cardbody"><h3>'+escapeHtml(p.pseudo)+', '+p.age+' ans</h3><div class="muted">'+escapeHtml(p.city||"Ville non renseignée")+'</div><p>'+escapeHtml(p.bio||"Pas encore de description.")+'</p><div>'+((p.interests||[]).map(i=>'<span class="pill">'+escapeHtml(i)+'</span>').join(""))+'</div><div class="actions"><button class="btn primary" onclick="likeProfile(\'' + p.id + '\',\'' + escapeHtml(p.pseudo) + '\')">♥ J’aime</button><button class="btn soft" onclick="openMessage(\'' + p.id + '\',\'' + escapeHtml(p.pseudo) + '\')">Message</button><button class="btn soft" onclick="reportProfile(' + p.id + ')">Signaler</button><button class="btn soft" onclick="blockProfile(' + p.id + ',\'' + escapeHtml(p.pseudo) + '\')">Bloquer</button></div></div></article>').join("");
  }catch(e){msg.textContent=e.message||"Erreur de chargement des profils."}
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
