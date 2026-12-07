@@ -210,7 +210,9 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
  button.disabled=true;msg.textContent="Traitement en cours…";
  try{
   if(!supabase)throw new Error("La configuration Supabase n’est pas encore renseignée dans le code du site.");
-  if(authMode==="recovery"){\n   const {error}=await supabase.auth.updateUser({password});if(error)throw error;msg.textContent="Mot de passe modifié. Vous pouvez maintenant vous connecter.";authMode="login";updateAuthForm();\n  }else if(authMode==="signup"){
+  if(authMode==="recovery"){
+   const {error}=await supabase.auth.updateUser({password});if(error)throw error;msg.textContent="Mot de passe modifié. Vous pouvez maintenant vous connecter.";authMode="login";updateAuthForm();
+  }else if(authMode==="signup"){
    const pseudo=document.getElementById("auth-pseudo").value.trim(),age=Number(document.getElementById("auth-age").value),city=document.getElementById("auth-city").value.trim();
    if(!/^[a-zA-Z0-9._-]{3,20}$/.test(pseudo))throw new Error("Pseudo invalide : 3 à 20 caractères : lettres non accentuées, chiffres, point, tiret ou souligné.");
    if(!Number.isInteger(age)||age<18||age>99)throw new Error("Élan est réservé aux personnes majeures (18 à 99 ans).");
