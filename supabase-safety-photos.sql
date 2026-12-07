@@ -42,6 +42,36 @@ drop policy if exists "Members remove own blocks" on public.blocks;
 create policy "Members remove own blocks" on public.blocks
 for delete to authenticated using (auth.uid() = blocker);
 
+-- Fonction privée pour vérifier un blocage entre deux membres, même si la ligne de blocage est invisible à l'autre membre.
+create or replace function public.is_blocked_between(user_a uuid, user_b uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.blocks
+    where (blocker = user_a and blocked = user_b)
+       or (blocker = user_b and blocked = user_a)
+  );
+$;
+revoke all on function public.is_blocked_between(uuid, uuid) from public;
+grant execute on function public.is_blocked_between(uuid, uuid) to authenticated;
+
+-- Un blocage empêche les likes et messages dans les deux sens.
+drop policy if exists "Members send own likes" on public.likes;
+create policy "Members send own likes" on public.likes
+for insert to authenticated
+with check (auth.uid() = from_user and from_user <> to_user
+  and not public.is_blocked_between(from_user, to_user));
+
+drop policy if exists "Members send private messages" on public.messages;
+create policy "Members send private messages" on public.messages
+for insert to authenticated
+with check (auth.uid() = from_user and from_user <> to_user
+  and not public.is_blocked_between(from_user, to_user));
+
 -- Signalements : privés, un membre peut envoyer un signalement mais ne peut pas les lire/modifier.
 create table if not exists public.reports (
   id bigint generated always as identity primary key,
