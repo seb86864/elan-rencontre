@@ -49,9 +49,9 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 <section id="rencontres">
  <div class="sectionhead"><div><h2>Profils à découvrir</h2><p>Exemples de profils pour la maquette — pas de vrais membres.</p></div></div>
  <div class="grid">
-  <article class="card"><div class="profile-art">🌻</div><div class="cardbody"><h3>Camille, 29 ans</h3><div class="muted">Lille · Nature, cuisine, voyages</div><span class="pill">Sorties</span><span class="pill">Culture</span><div class="actions"><button class="btn primary" onclick="like('Camille')">♥ J’aime</button><button class="btn soft" onclick="alert('La messagerie sera activée avec un backend et de vrais comptes.')">Message</button></div></div></article>
-  <article class="card"><div class="profile-art">🎸</div><div class="cardbody"><h3>Alex, 34 ans</h3><div class="muted">Arras · Musique, randonnée, cinéma</div><span class="pill">Musique</span><span class="pill">Balades</span><div class="actions"><button class="btn primary" onclick="like('Alex')">♥ J’aime</button><button class="btn soft" onclick="alert('La messagerie sera activée avec un backend et de vrais comptes.')">Message</button></div></div></article>
-  <article class="card"><div class="profile-art">📚</div><div class="cardbody"><h3>Sarah, 31 ans</h3><div class="muted">Lens · Lecture, sport, brunch</div><span class="pill">Lecture</span><span class="pill">Sport</span><div class="actions"><button class="btn primary" onclick="like('Sarah')">♥ J’aime</button><button class="btn soft" onclick="alert('La messagerie sera activée avec un backend et de vrais comptes.')">Message</button></div></div></article>
+  <article class="card"><div class="profile-art">🌻</div><div class="cardbody"><h3>Camille, 29 ans</h3><div class="muted">Lille · Nature, cuisine, voyages</div><span class="pill">Sorties</span><span class="pill">Culture</span><div class="actions"><button class="btn primary" onclick="openAuth('login')">♥ J’aime</button><button class="btn soft" onclick="openAuth('login')">Message</button></div></div></article>
+  <article class="card"><div class="profile-art">🎸</div><div class="cardbody"><h3>Alex, 34 ans</h3><div class="muted">Arras · Musique, randonnée, cinéma</div><span class="pill">Musique</span><span class="pill">Balades</span><div class="actions"><button class="btn primary" onclick="openAuth('login')">♥ J’aime</button><button class="btn soft" onclick="openAuth('login')">Message</button></div></div></article>
+  <article class="card"><div class="profile-art">📚</div><div class="cardbody"><h3>Sarah, 31 ans</h3><div class="muted">Lens · Lecture, sport, brunch</div><span class="pill">Lecture</span><span class="pill">Sport</span><div class="actions"><button class="btn primary" onclick="openAuth('login')">♥ J’aime</button><button class="btn soft" onclick="openAuth('login')">Message</button></div></div></article>
  </div>
 </section>
 <section id="decouvertes">
@@ -99,7 +99,7 @@ async function startSubscription(plan){
   if(!result.url)throw new Error("Lien de paiement absent.");window.location.href=result.url;
  }catch(e){alert(e.message||"Erreur lors de l’ouverture du paiement.")}
 }
-function like(name){alert("Le bouton J’aime sera connecté aux vrais profils après activation de la fonction likes.")}
+function like(name){openAuth("login")}
 function readArticle(title){alert(title+"\\n\\nDes articles complets seront ajoutés avant publication.")}
 function openAuth(mode){authMode=mode||"signup";const overlay=document.getElementById("auth-overlay");overlay.style.display="flex";overlay.classList.remove("hidden");updateAuthForm()}
 function closeAuth(){document.getElementById("auth-overlay").style.display="none"}
