@@ -87,7 +87,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 const SUPABASE_URL = "https://dyfntcnbvxloxcmtjimj.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_SU2RDzoZLFt7bEpEQmMqug_NTcCzS2h";
 const supabaseReady = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.startsWith("sb_publishable_");
-const supabase = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const supabase = supabaseReady && window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let authMode = "signup";
 function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
 async function startSubscription(plan){
@@ -271,7 +271,7 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
  const email=document.getElementById("auth-email").value.trim(),password=document.getElementById("auth-password").value;
  button.disabled=true;msg.textContent="Traitement en cours…";
  try{
-  if(!supabase)throw new Error("La configuration Supabase n’est pas encore renseignée dans le code du site.");
+  if(!supabase)throw new Error(supabaseReady?"Le service de connexion n’a pas pu se charger. Vérifiez votre connexion Internet ou réessayez dans quelques instants.":"La configuration Supabase n’est pas encore renseignée dans le code du site.");
   if(authMode==="recovery"){
    const {error}=await supabase.auth.updateUser({password});if(error)throw error;authMode="login";updateAuthForm();msg.textContent="Mot de passe modifié. Vous pouvez maintenant vous connecter.";
   }else if(authMode==="signup"){
