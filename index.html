@@ -287,7 +287,7 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
    const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
    await ensureProfile(data.user);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;await loadMyProfile();await loadMembers();
   }
- }catch(err){console.error("Supabase Auth:",err);msg.textContent=err.message||"Erreur lors de l’authentification."}
+ }catch(err){console.error("Supabase Auth:",err);const raw=(err.message||"").toLowerCase();if(raw.includes("invalid login credentials"))msg.textContent="E-mail ou mot de passe incorrect. Vérifiez vos identifiants ou utilisez « Mot de passe oublié ».";else if(raw.includes("email not confirmed"))msg.textContent="Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien reçu par e-mail, puis réessayez.";else if(raw.includes("user already registered"))msg.textContent="Cette adresse possède déjà un compte. Connectez-vous ou demandez un nouveau mot de passe.";else if(raw.includes("password should be"))msg.textContent="Le mot de passe doit contenir au moins 8 caractères.";else if(raw.includes("rate limit")||raw.includes("too many requests"))msg.textContent="Trop de tentatives en peu de temps. Patientez quelques minutes avant de réessayer.";else msg.textContent=err.message||"Erreur lors de l’authentification."}
  finally{button.disabled=false}
 });
 if(supabase){
