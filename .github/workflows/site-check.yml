@@ -34,3 +34,11 @@ jobs:
           grep -q "supabase.auth.signInWithPassword" index.html
           grep -q "create table if not exists public.profiles" supabase-setup.sql
           grep -q "create table if not exists public.messages" supabase-setup.sql
+          test -f supabase-safety-photos.sql
+          grep -q "create table if not exists public.blocks" supabase-safety-photos.sql
+          grep -q "create table if not exists public.reports" supabase-safety-photos.sql
+          grep -q "is_blocked_between" supabase-safety-photos.sql
+          grep -q "async function reportProfile" index.html
+          grep -q "async function blockProfile" index.html
+          grep -q "async function unblockProfile" index.html
+          grep -q "authMode===\\"recovery\\" " index.html || grep -q "authMode===\\"recovery\\"{" index.html
