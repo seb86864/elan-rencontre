@@ -119,9 +119,11 @@ async function resetPassword(){const msg=document.getElementById("auth-message")
 async function ensureProfile(user){
  const meta=user.user_metadata||{};
  if(!meta.pseudo||!meta.age) return;
+ const {data:existing,error:readError}=await supabase.from("profiles").select("id").eq("id",user.id).maybeSingle();
+ if(readError)throw readError;if(existing)return;
  const row={id:user.id,pseudo:meta.pseudo,age:Number(meta.age),city:meta.city||"",bio:meta.bio||"",interests:meta.interests||[]};
- const {error}=await supabase.from("profiles").upsert(row,{onConflict:"id",ignoreDuplicates:true});
- if(error) throw error;
+ const {error}=await supabase.from("profiles").insert(row);
+ if(error&&error.code!=="23505")throw error;
 }
 async function loadMyProfile(){
  const box=document.getElementById("my-profile");box.textContent="Chargement du profil…";
@@ -245,7 +247,7 @@ async function saveProfile(){
   const interests=document.getElementById("profile-interests").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
   const {error}=await supabase.from("profiles").upsert({id:user.id,pseudo,age,city,bio,interests,updated_at:new Date().toISOString()},{onConflict:"id"});
   if(error)throw error;msg.textContent="Profil enregistré.";await loadMyProfile();await loadMembers();
- }catch(e){msg.textContent=e.message||"Enregistrement impossible."}
+ }catch(e){msg.textContent=e.code==="23505"?"Ce pseudo est déjà utilisé. Choisissez-en un autre.":(e.message||"Enregistrement impossible.")}
 }
 async function logout(){
  if(!supabase){alert("Configuration Supabase manquante.");return}
