@@ -68,7 +68,7 @@ begin
     raise exception 'Le contenu et les participants d’un message sont immuables.';
   end if;
   if new.read_at is distinct from old.read_at and
-     (auth.uid() <> old.to_user or old.read_at is not null or new.read_at is null) then
+     (auth.uid() is distinct from old.to_user or old.read_at is not null or new.read_at is null) then
     raise exception 'Seul le destinataire peut marquer un message non lu comme lu.';
   end if;
   return new;
