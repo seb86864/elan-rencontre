@@ -73,7 +73,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists protect_message_content on public.messages;
 create trigger protect_message_content before update on public.messages
 for each row execute function public.protect_message_content();
