@@ -98,4 +98,5 @@ create index if not exists reports_pending_idx on public.reports (status, create
 alter table public.reports enable row level security;
 drop policy if exists "Members submit own reports" on public.reports;
 create policy "Members submit own reports" on public.reports
-for insert to authenticated with check (auth.uid() = reporter and reporter <> reported);
+for insert to authenticated
+with check (auth.uid() = reporter and reporter <> reported and status = 'pending');
