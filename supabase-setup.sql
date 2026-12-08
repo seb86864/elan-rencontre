@@ -128,7 +128,7 @@ create table if not exists public.reports (
 create index if not exists reports_pending_idx on public.reports (status, created_at);
 alter table public.reports enable row level security;
 drop policy if exists "Members submit own reports" on public.reports;
-create policy "Members submit own reports" on public.reports for insert to authenticated with check (auth.uid() = reporter and reporter <> reported);
+create policy "Members submit own reports" on public.reports for insert to authenticated with check (auth.uid() = reporter and reporter <> reported and status = 'pending');
 drop policy if exists "Members view own reports" on public.reports;
 create policy "Members view own reports" on public.reports for select to authenticated using (auth.uid() = reporter);
 
