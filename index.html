@@ -75,6 +75,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
  <div class="card" style="width:min(100%,480px);padding:24px;position:relative"><button onclick="closeAuth()" style="position:absolute;right:15px;top:15px;border:0;background:#f3e8ff;border-radius:20px;padding:8px 12px">Fermer ✕</button><h2 id="auth-title">Créer un compte</h2><p class="muted">Élan Rencontre est réservé aux personnes majeures (18 ans et plus).</p>
  <form id="auth-form"><label>Email<br><input id="auth-email" type="email" required autocomplete="email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Mot de passe (8 caractères minimum)<br><input id="auth-password" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label>
  <div id="signup-fields"><label>Pseudo (3 à 20 caractères)<br><input id="auth-pseudo" maxlength="20" pattern="[A-Za-z0-9_.-]{3,20}" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Âge<br><input id="auth-age" type="number" min="18" max="99" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Ville<br><input id="auth-city" maxlength="80" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label></div>
+ <div id="turnstile-box" style="margin:14px 0;display:flex;justify-content:center"><div class="cf-turnstile" data-sitekey="0x4AAAAAAGl3CiqGpoWhSBYI" data-theme="light"></div></div>
  <button class="btn primary full" id="auth-submit" type="submit">Créer mon compte</button><p id="auth-message" role="status" class="notice"></p></form><button class="btn soft full" style="margin-top:10px" onclick="switchAuth()" id="auth-switch">Déjà un compte ? Se connecter</button><button class="btn soft full hidden" style="margin-top:8px" onclick="resetPassword()" id="reset-password-button">Mot de passe oublié ?</button></div></div>
 <!-- Secours interface : garde la navigation et la fenêtre d'inscription utilisables si le script backend échoue -->
 <script>
@@ -118,6 +119,7 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
  finally{btn.disabled=false}
 },true);
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <!-- Supabase JS: authentification et profils -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -311,6 +313,8 @@ async function logout(){
 document.getElementById("auth-form").addEventListener("submit",async function(e){
  e.preventDefault();const msg=document.getElementById("auth-message"),button=document.getElementById("auth-submit");
  const email=document.getElementById("auth-email").value.trim(),password=document.getElementById("auth-password").value;
+ const captchaToken=document.querySelector("[name=cf-turnstile-response]")?.value;
+ if(!captchaToken){msg.textContent="Veuillez valider la protection anti-robot, puis réessayez.";return;}
  button.disabled=true;msg.textContent="Traitement en cours…";
  try{
   if(!supabase)throw new Error(supabaseReady?"Le service de connexion n’a pas pu se charger. Vérifiez votre connexion Internet ou réessayez dans quelques instants.":"La configuration Supabase n’est pas encore renseignée dans le code du site.");
@@ -321,16 +325,16 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
    if(!/^[a-zA-Z0-9._-]{3,20}$/.test(pseudo))throw new Error("Pseudo invalide : 3 à 20 caractères : lettres non accentuées, chiffres, point, tiret ou souligné.");
    if(!Number.isInteger(age)||age<18||age>99)throw new Error("Élan est réservé aux personnes majeures (18 à 99 ans).");
    if(city.length<2)throw new Error("Indiquez votre ville.");
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{pseudo,age,city},emailRedirectTo:window.location.origin}});
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{pseudo,age,city},emailRedirectTo:window.location.origin,captchaToken}});
    if(error)throw error;
    if(data.session){await ensureProfile(data.user);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;await loadMyProfile();await loadMembers();}
    else msg.textContent="Inscription envoyée. Confirmez votre adresse avec le lien reçu par e-mail, puis revenez vous connecter pour activer votre profil.";
   }else{
-   const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
+   const {data,error}=await supabase.auth.signInWithPassword({email,password,options:{captchaToken}});if(error)throw error;
    await ensureProfile(data.user);closeAuth();document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+email;await loadMyProfile();await loadMembers();
   }
  }catch(err){console.error("Supabase Auth:",err);const raw=(err.message||"").toLowerCase();if(raw.includes("invalid login credentials"))msg.textContent="E-mail ou mot de passe incorrect. Vérifiez vos identifiants ou utilisez « Mot de passe oublié ».";else if(raw.includes("email not confirmed"))msg.textContent="Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien reçu par e-mail, puis réessayez.";else if(raw.includes("user already registered"))msg.textContent="Cette adresse possède déjà un compte. Connectez-vous ou demandez un nouveau mot de passe.";else if(raw.includes("password should be"))msg.textContent="Le mot de passe doit contenir au moins 8 caractères.";else if(raw.includes("rate limit")||raw.includes("too many requests"))msg.textContent="Trop de tentatives en peu de temps. Patientez quelques minutes avant de réessayer.";else msg.textContent=err.message||"Erreur lors de l’authentification."}
- finally{button.disabled=false}
+ finally{button.disabled=false;if(window.turnstile)window.turnstile.reset();}
 });
 window.__elanSupabaseHandlerReady=true;
 if(supabase){
