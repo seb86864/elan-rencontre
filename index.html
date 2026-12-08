@@ -105,7 +105,14 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
   }else{
    result=await client.auth.signInWithPassword({email:email,password:password});
    if(result.error)throw result.error;
-   msg.textContent="Connexion réussie. Le module de profil est en cours de rétablissement.";
+   msg.textContent="Connexion réussie. Ouverture de votre espace…";
+   var member=document.getElementById("member-area"),realMembers=document.getElementById("membres-reels"),status=document.getElementById("member-status");
+   if(member)member.classList.remove("hidden");if(realMembers)realMembers.classList.remove("hidden");
+   if(status)status.textContent="Connecté : "+email;
+   window.closeAuth();
+   if(typeof window.loadMyProfile==="function")await window.loadMyProfile();
+   if(typeof window.loadMembers==="function")await window.loadMembers();
+   msg.textContent="Connexion réussie. Votre espace membre est ouvert.";
   }
  }catch(err){msg.textContent=err.message||"Erreur de connexion. Réessayez."}
  finally{btn.disabled=false}
