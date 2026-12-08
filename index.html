@@ -82,7 +82,34 @@ window.showSection = function(id){ var el=document.getElementById(id); if(el) el
 window.openAuth = function(mode){ var overlay=document.getElementById("auth-overlay"); if(!overlay)return; window.__elanAuthMode=mode||"signup"; overlay.style.display="flex"; overlay.classList.remove("hidden"); var title=document.getElementById("auth-title"),fields=document.getElementById("signup-fields"),submit=document.getElementById("auth-submit"),switcher=document.getElementById("auth-switch"),reset=document.getElementById("reset-password-button"); if(title)title.textContent=window.__elanAuthMode==="login"?"Connexion":"Créer un compte"; if(fields)fields.style.display=window.__elanAuthMode==="login"?"none":"block"; if(submit)submit.textContent=window.__elanAuthMode==="login"?"Se connecter":"Créer mon compte"; if(switcher)switcher.textContent=window.__elanAuthMode==="login"?"Pas encore de compte ? S’inscrire":"Déjà un compte ? Se connecter"; if(reset)reset.classList.toggle("hidden",window.__elanAuthMode!=="login"); };
 window.closeAuth = function(){var el=document.getElementById("auth-overlay");if(el)el.style.display="none";};
 window.switchAuth = function(){window.openAuth(window.__elanAuthMode==="login"?"signup":"login");};
-document.getElementById("auth-form").addEventListener("submit",function(e){if(!window.__elanSupabaseHandlerReady){e.preventDefault();e.stopImmediatePropagation();var m=document.getElementById("auth-message");if(m)m.textContent="L’interface répond, mais le module de connexion ne s’est pas chargé. Le site est en cours de réparation."; }},true);
+document.getElementById("auth-form").addEventListener("submit",async function(e){
+ if(window.__elanSupabaseHandlerReady)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ var msg=document.getElementById("auth-message"),btn=document.getElementById("auth-submit");
+ var email=document.getElementById("auth-email").value.trim(),password=document.getElementById("auth-password").value;
+ btn.disabled=true;msg.textContent="Initialisation du module de connexion…";
+ try{
+  if(!window.supabase||!window.supabase.createClient){
+   await new Promise(function(resolve,reject){var script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.onload=resolve;script.onerror=function(){reject(new Error("Le service de connexion ne peut pas être téléchargé. Vérifiez votre connexion Internet."))};document.head.appendChild(script)});
+  }
+  var client=window.supabase.createClient("https://dyfntcnbvxloxcmtjimj.supabase.co","sb_publishable_SU2RDzoZLFt7bEpEQmMqug_NTcCzS2h");
+  var mode=window.__elanAuthMode||"signup",result;
+  if(mode==="signup"){
+   var pseudo=document.getElementById("auth-pseudo").value.trim(),age=Number(document.getElementById("auth-age").value),city=document.getElementById("auth-city").value.trim();
+   if(!/^[A-Za-z0-9_.-]{3,20}$/.test(pseudo))throw new Error("Pseudo invalide (3 à 20 caractères).");
+   if(!Number.isInteger(age)||age<18||age>99)throw new Error("Élan est réservé aux personnes de 18 à 99 ans.");
+   if(city.length<2)throw new Error("Indiquez votre ville.");
+   result=await client.auth.signUp({email:email,password:password,options:{data:{pseudo:pseudo,age:age,city:city},emailRedirectTo:window.location.origin}});
+   if(result.error)throw result.error;
+   msg.textContent=result.data.session?"Compte créé. Le module principal est en cours de rétablissement.":"Inscription envoyée. Confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous.";
+  }else{
+   result=await client.auth.signInWithPassword({email:email,password:password});
+   if(result.error)throw result.error;
+   msg.textContent="Connexion réussie. Le module de profil est en cours de rétablissement.";
+  }
+ }catch(err){msg.textContent=err.message||"Erreur de connexion. Réessayez."}
+ finally{btn.disabled=false}
+},true);
 </script>
 <!-- Supabase JS: authentification et profils -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
