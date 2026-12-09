@@ -33,6 +33,9 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 .support-card{background:linear-gradient(135deg,#f3e8ff,#fce7f3);border:1px solid #eeeaf5;border-radius:20px;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .support-card h2{margin:0 0 6px;font-size:21px}.support-card p{margin:0;color:var(--muted)}
 @media(max-width:600px){.banner-actions,.support-btn{width:100%}.banner-actions .btn{width:100%}.support-card{padding:20px;text-align:center;justify-content:center}}
+
+.member-counter{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;margin:20px 0 0;padding:12px 18px;border:1px solid #ffffff55;border-radius:16px;background:#ffffff20;backdrop-filter:blur(8px);box-shadow:0 8px 24px #32104b22}
+.member-counter .counter-icon{font-size:25px}.member-counter .counter-label{font-size:13px;opacity:.9}.member-counter strong{display:block;font-size:26px;line-height:1.1;font-weight:850}.member-counter .counter-caption{font-size:12px;opacity:.85}
 </style>
 </head>
 <body>
@@ -41,7 +44,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
   <div class="logo">Élan<span>♥</span></div>
   <nav><button onclick="showSection('rencontres')">Rencontres</button><button onclick="showSection('decouvertes')">Découvertes</button><button onclick="showSection('premium')">Premium</button><button onclick="openAuth('login')">Connexion</button><button onclick="openAuth('signup')">Créer un compte</button></nav>
  </div>
- <div class="hero"><h1>Des rencontres.<br>De nouvelles idées.</h1><p>Un espace pour faire connaissance, découvrir des conseils et partager des centres d’intérêt. Tout commence par un clic.</p></div>
+ <div class="hero"><h1>Des rencontres.<br>De nouvelles idées.</h1><p>Un espace pour faire connaissance, découvrir des conseils et partager des centres d’intérêt. Tout commence par un clic.</p><div class="member-counter" aria-live="polite"><span class="counter-icon" aria-hidden="true">👥</span><div><div class="counter-label">La communauté Élan</div><strong id="site-member-count">…</strong><div class="counter-caption">membre(s) inscrit(s)</div></div></div></div>
 </header>
 <main>
 <section id="member-area" class="hidden"><div class="card"><div class="cardbody"><h2>Mon espace Élan</h2><p id="member-status">Connecté</p><button class="btn soft" onclick="loadBlocks()">Gérer mes membres bloqués</button><div id="blocks-list"></div><button class="btn soft" onclick="loadMyProfile()">Afficher mon profil</button><button class="btn soft" onclick="logout()">Déconnexion</button><div id="my-profile"></div><div style="margin-top:16px"><h3>Compléter mon profil</h3><label>Pseudo (3 à 20 caractères)<br><input id="profile-pseudo" maxlength="20" pattern="[A-Za-z0-9_.-]{3,20}" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Âge (18 à 99 ans)<br><input id="profile-age" type="number" min="18" max="99" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Ville<br><input id="profile-city" maxlength="80" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Présentation<br><textarea id="profile-bio" maxlength="500" rows="3" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></textarea></label><label>Centres d’intérêt (séparés par des virgules)<br><input id="profile-interests" maxlength="250" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><label>Photo de profil (JPG, PNG ou WebP, 5 Mo maximum)<br><input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></label><button class="btn soft" onclick="uploadProfilePhoto()">Téléverser ma photo</button><p id="photo-status" class="notice"></p><button class="btn primary" onclick="saveProfile()">Enregistrer mon profil</button><p id="profile-edit-message" class="notice"></p></div><div class="card" style="margin-top:16px"><div class="cardbody"><h3>Ma messagerie</h3><button class="btn soft" onclick="loadInbox()">Afficher mes conversations</button><div id="inbox-list"></div><p id="inbox-status" class="notice"></p></div></div></div></div></section>
@@ -135,6 +138,12 @@ const SUPABASE_ANON_KEY = "sb_publishable_SU2RDzoZLFt7bEpEQmMqug_NTcCzS2h";
 const supabaseReady = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.startsWith("sb_publishable_");
 const supabase = supabaseReady && window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let authMode = "signup";
+async function loadSiteMemberCount(){
+ const counter=document.getElementById("site-member-count");if(!counter)return;
+ try{if(!supabase)throw new Error("Supabase indisponible");const {count,error}=await supabase.from("profiles").select("id",{count:"exact",head:true});if(error)throw error;counter.textContent=Number(count||0).toLocaleString("fr-FR");}
+ catch(error){counter.textContent="—";console.warn("Compteur membres Élan indisponible:",error.message);}
+}
+
 function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
 async function startSubscription(plan){
  try{
@@ -350,7 +359,7 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
  }catch(err){console.error("Supabase Auth:",err);const raw=(err.message||"").toLowerCase();if(raw.includes("invalid login credentials"))msg.textContent="E-mail ou mot de passe incorrect. Vérifiez vos identifiants ou utilisez « Mot de passe oublié ».";else if(raw.includes("email not confirmed"))msg.textContent="Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien reçu par e-mail, puis réessayez.";else if(raw.includes("user already registered"))msg.textContent="Cette adresse possède déjà un compte. Connectez-vous ou demandez un nouveau mot de passe.";else if(raw.includes("password should be"))msg.textContent="Le mot de passe doit contenir au moins 8 caractères.";else if(raw.includes("rate limit")||raw.includes("too many requests"))msg.textContent="Trop de tentatives en peu de temps. Patientez quelques minutes avant de réessayer.";else msg.textContent=err.message||"Erreur lors de l’authentification."}
  finally{button.disabled=false;if(window.turnstile)window.turnstile.reset();}
 });
-window.__elanSupabaseHandlerReady=true;
+window.__elanSupabaseHandlerReady=true;\nloadSiteMemberCount();
 if(supabase){
  supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){openAuth("recovery");return}if(session?.user){document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+(session.user.email||"membre");loadMyProfile();loadMembers()}else if(event==="SIGNED_OUT"){document.getElementById("member-area").classList.add("hidden");document.getElementById("membres-reels").classList.add("hidden")}});
 }
