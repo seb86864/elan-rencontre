@@ -140,14 +140,34 @@ const supabase = supabaseReady && window.supabase?.createClient ? window.supabas
 let authMode = "signup";
 async function loadSiteMemberCount(){
  const counter=document.getElementById("site-member-count");if(!counter)return;
- try{if(!supabase)throw new Error("Supabase indisponible");const {data,error}=await supabase.rpc("elan_member_count");if(error)throw error;counter.textContent=Number(data||0).toLocaleString("fr-FR");}
- catch(error){counter.textContent="—";console.warn("Compteur membres Élan indisponible:",error.message);}
+ counter.textContent="Chargement…";
+ try{
+  if(!supabase)throw new Error("SDK ou configuration Supabase absent");
+  const {data,error}=await supabase.rpc("elan_member_count");
+  if(error)throw error;
+  if(data===null||data===undefined)throw new Error("La fonction elan_member_count n’a retourné aucune valeur");
+  counter.textContent=Number(data).toLocaleString("fr-FR");
+ }catch(error){
+  counter.textContent="Indisponible";
+  counter.title=error.message||"Erreur Supabase";
+  console.error("Compteur membres Élan:",error);
+ }
 }
 
 async function loadSiteVisitCount(){
  const counter=document.getElementById("site-visit-count");if(!counter)return;
- try{if(!supabase)throw new Error("Supabase indisponible");const {data,error}=await supabase.rpc("elan_record_visit");if(error)throw error;counter.textContent=Number(data||0).toLocaleString("fr-FR");}
- catch(error){counter.textContent="—";console.warn("Compteur visites Élan indisponible:",error.message);}
+ counter.textContent="Chargement…";
+ try{
+  if(!supabase)throw new Error("SDK ou configuration Supabase absent");
+  const {data,error}=await supabase.rpc("elan_record_visit");
+  if(error)throw error;
+  if(data===null||data===undefined)throw new Error("La fonction elan_record_visit n’a retourné aucune valeur");
+  counter.textContent=Number(data).toLocaleString("fr-FR");
+ }catch(error){
+  counter.textContent="Indisponible";
+  counter.title=error.message||"Erreur Supabase";
+  console.error("Compteur visites Élan:",error);
+ }
 }
 
 function showSection(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
