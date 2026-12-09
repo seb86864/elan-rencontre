@@ -58,7 +58,7 @@ export const handler: Handler = async (event) => {
     if (!userId) return response(400, "Missing Supabase user ID");
     const update = await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, {
       method: "PATCH",
-      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      headers: { apikey: serviceKey, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ is_premium: premium, stripe_customer_id: customerId, stripe_subscription_id: subscriptionId, premium_until: premiumUntil, updated_at: new Date().toISOString() }),
     });
     if (!update.ok) {
