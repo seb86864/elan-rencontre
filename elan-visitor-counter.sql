@@ -29,3 +29,17 @@ $$;
 
 revoke all on function public.elan_record_visit() from public;
 grant execute on function public.elan_record_visit() to anon, authenticated;
+
+
+-- Expose uniquement le nombre total de profils, sans révéler leurs données.
+create or replace function public.elan_member_count()
+returns bigint
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select count(*)::bigint from public.profiles;
+$$;
+revoke all on function public.elan_member_count() from public;
+grant execute on function public.elan_member_count() to anon, authenticated;
