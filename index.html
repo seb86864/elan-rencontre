@@ -63,7 +63,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
  </div>
 </section>
 <section id="premium">
- <div class="banner"><div><h2>Élan Premium</h2><p>À terme : filtres avancés, mise en avant du profil et options exclusives.</p><p class="notice">Les abonnements et paiements ne sont pas encore activés. Aucun paiement ne doit être effectué pour le moment. Les offres Premium et VIP seront ouvertes lorsque le paiement sécurisé et l’activation automatique des avantages auront été testés.</p></div><div class="banner-actions"><button class="btn soft" disabled aria-disabled="true" title="Bientôt disponible">Premium · bientôt disponible</button><button class="btn soft" disabled aria-disabled="true" title="Bientôt disponible">VIP · bientôt disponible</button><a class="support-btn" href="https://paypal.me/ElanRencontres" target="_blank" rel="noopener noreferrer">Soutenir Élan ❤️</a></div></div>
+ <div class="banner"><div><h2>Élan Premium</h2><p>À terme : filtres avancés, mise en avant du profil et options exclusives.</p><p class="notice">Les abonnements et paiements ne sont pas encore activés. Aucun paiement ne doit être effectué pour le moment. Les offres Premium et VIP seront ouvertes lorsque le paiement sécurisé et l’activation automatique des avantages auront été testés.</p></div><div class="banner-actions"><button class="btn primary" onclick="startPremiumCheckout()">S’abonner à Élan Premium</button><button class="btn soft" disabled aria-disabled="true" title="Offre à configurer">VIP · bientôt disponible</button><p id="premium-status" class="notice" style="flex-basis:100%">Paiement sécurisé Stripe — abonnement disponible après configuration.</p><a class="support-btn" href="https://paypal.me/ElanRencontres" target="_blank" rel="noopener noreferrer">Soutenir Élan ❤️</a></div></div>
 </section>
 <div class="notice">Les profils de la page d’accueil sont fictifs. Les comptes, profils membres, likes et messages privés sont prévus dans l’espace connecté via Supabase (après installation du SQL et tests). Le paiement Premium n’est pas activé. Avant un lancement public, ajoutez modération, signalement/blocage, sécurité, politique de confidentialité et conditions d’utilisation.</div>
 </main>
@@ -273,6 +273,18 @@ async function loadMembers(){
   msg.textContent=visibleProfiles.length+" profil(s) affiché(s).";
   grid.innerHTML=visibleProfiles.map(p=>'<article class="card"><div class="profile-art">'+(p.photo_url?'<img src="'+escapeHtml(p.photo_url)+'" alt="Photo de '+escapeHtml(p.pseudo)+'" style="width:100%;height:100%;object-fit:cover">':"💜")+'</div><div class="cardbody"><h3>'+escapeHtml(p.pseudo)+', '+p.age+' ans</h3><div class="muted">'+escapeHtml(p.city||"Ville non renseignée")+'</div><p>'+escapeHtml(p.bio||"Pas encore de description.")+'</p><div>'+((p.interests||[]).map(i=>'<span class="pill">'+escapeHtml(i)+'</span>').join(""))+'</div><div class="actions"><button class="btn primary" onclick="likeProfile(\'' + p.id + '\',\'' + p.pseudo.replace(/[^A-Za-z0-9_.-]/g,'') + '\')">♥ J’aime</button><button class="btn soft" onclick="openMessage(\'' + p.id + '\',\'' + p.pseudo.replace(/[^A-Za-z0-9_.-]/g,'') + '\')">Message</button><button class="btn soft" onclick="reportProfile(\'' + p.id + '\')">Signaler</button><button class="btn soft" onclick="blockProfile(\'' + p.id + '\',\'' + p.pseudo.replace(/[^A-Za-z0-9_.-]/g,'') + '\')">Bloquer</button></div></div></article>').join("");
  }catch(e){msg.textContent=e.message||"Erreur de chargement des profils."}
+}
+async function startPremiumCheckout(){
+ const status=document.getElementById("premium-status");
+ try{
+  if(!supabase)throw new Error("Le service de connexion n’est pas disponible.");
+  const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
+  if(!session)throw new Error("Connectez-vous à votre compte avant de souscrire Premium.");
+  status.textContent="Ouverture du paiement sécurisé Stripe…";
+  const res=await fetch("/.netlify/functions/create-checkout",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({plan:"monthly"})});
+  const data=await res.json();if(!res.ok||!data.url)throw new Error(data.error||"Impossible de démarrer le paiement.");
+  window.location.assign(data.url);
+ }catch(e){status.textContent=e.message||"Erreur lors de l’ouverture du paiement.";}
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function uploadProfilePhoto(){
