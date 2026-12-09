@@ -372,5 +372,38 @@ if(supabase){
  supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){openAuth("recovery");return}if(session?.user){document.getElementById("member-area").classList.remove("hidden");document.getElementById("membres-reels").classList.remove("hidden");document.getElementById("member-status").textContent="Connecté : "+(session.user.email||"membre");loadMyProfile();loadMembers()}else if(event==="SIGNED_OUT"){document.getElementById("member-area").classList.add("hidden");document.getElementById("membres-reels").classList.add("hidden")}});
 }
 </script>
+
+<!-- Compteurs publics autonomes : ne dépendent pas du script principal du site -->
+<script>
+(async function elanPublicCounters(){
+  const member=document.getElementById('site-member-count');
+  const visit=document.getElementById('site-visit-count');
+  const url='https://dyfntcnbvxloxcmtjimj.supabase.co';
+  const key='sb_publishable_SU2RDzoZLFt7bEpEQmMqug_NTcCzS2h';
+  try {
+    if (!window.supabase || !window.supabase.createClient) {
+      await new Promise((resolve,reject)=>{
+        const s=document.createElement('script');
+        s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+        s.onload=resolve; s.onerror=()=>reject(new Error('SDK Supabase inaccessible'));
+        document.head.appendChild(s);
+      });
+    }
+    const client=window.supabase.createClient(url,key);
+    const [m,v]=await Promise.all([
+      client.rpc('elan_member_count'),
+      client.rpc('elan_record_visit')
+    ]);
+    if (m.error) throw m.error;
+    if (v.error) throw v.error;
+    if (member) member.textContent=Number(m.data ?? 0).toLocaleString('fr-FR');
+    if (visit) visit.textContent=Number(v.data ?? 0).toLocaleString('fr-FR');
+  } catch(e) {
+    console.error('Élan compteurs publics:',e);
+    if(member) member.textContent='—';
+    if(visit) visit.textContent='—';
+  }
+})();
+</script>
 </body>
 </html>
