@@ -119,7 +119,7 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
  finally{btn.disabled=false}
 },true);
 </script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer onerror="document.getElementById(\'turnstile-box\').innerHTML=\'<p role=\\\"alert\\\" style=\\\"color:#b91c1c;text-align:center;font-size:13px\\\">La protection Cloudflare est bloquée par votre navigateur ou votre réseau. Autorisez challenges.cloudflare.com, désactivez temporairement le bloqueur de contenu pour ce site, puis rechargez la page.\'"></script>
 <!-- Supabase JS: authentification et profils -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
