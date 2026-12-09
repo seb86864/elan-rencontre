@@ -140,7 +140,7 @@ const supabase = supabaseReady && window.supabase?.createClient ? window.supabas
 let authMode = "signup";
 async function loadSiteMemberCount(){
  const counter=document.getElementById("site-member-count");if(!counter)return;
- try{if(!supabase)throw new Error("Supabase indisponible");const {count,error}=await supabase.from("profiles").select("id",{count:"exact",head:true});if(error)throw error;counter.textContent=Number(count||0).toLocaleString("fr-FR");}
+ try{if(!supabase)throw new Error("Supabase indisponible");const {data,error}=await supabase.rpc("elan_member_count");if(error)throw error;counter.textContent=Number(data||0).toLocaleString("fr-FR");}
  catch(error){counter.textContent="—";console.warn("Compteur membres Élan indisponible:",error.message);}
 }
 
