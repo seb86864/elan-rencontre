@@ -36,6 +36,9 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 
 .member-counter{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;margin:20px 0 0;padding:12px 18px;border:1px solid #ffffff55;border-radius:16px;background:#ffffff20;backdrop-filter:blur(8px);box-shadow:0 8px 24px #32104b22}
 .member-counter .counter-icon{font-size:25px}.member-counter .counter-label{font-size:13px;opacity:.9}.member-counter strong{display:block;font-size:26px;line-height:1.1;font-weight:850}.member-counter .counter-caption{font-size:12px;opacity:.85}
+
+/* Élan signature feature: conversation starter */
+.starter{max-width:1100px;margin:22px auto;padding:0 18px}.starter-card{background:linear-gradient(135deg,#fff,#f3e8ff 55%,#fce7f3);border:1px solid #e9d5ff;border-radius:22px;padding:24px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}.starter-kicker{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#7e22ce}.starter-question{font-size:clamp(20px,3vw,27px);font-weight:800;line-height:1.25;margin:10px 0;color:#2e1065}.starter-note{font-size:14px;color:#6b6280;margin:0}.starter-actions{display:flex;gap:8px;flex-wrap:wrap}.starter-actions button{white-space:nowrap}.trust-strip{max-width:1100px;margin:18px auto;padding:0 18px}.trust-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.trust-item{background:#fff;border:1px solid #eeeaf5;border-radius:16px;padding:16px}.trust-item strong{display:block;margin-bottom:6px}.trust-item p{margin:0;color:#6b7280;font-size:14px;line-height:1.5}.starter-feedback{font-size:12px;color:#6b21a8;margin-top:8px;min-height:16px}@media(max-width:650px){.starter-card{grid-template-columns:1fr}.starter-actions button{flex:1}}
 </style>
 </head>
 <body>
@@ -123,6 +126,10 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
  }catch(err){msg.textContent=err.message||"Erreur de connexion. Réessayez."}
  finally{btn.disabled=false}
 },true);
+
+const elanStarters=["Quel endroit te donne instantanément le sourire, et pourquoi ?","Quel petit plaisir simple rend ta journée meilleure ?","Si tu pouvais apprendre une nouvelle chose cette année, ce serait quoi ?","Quel voyage ou quelle sortie t’a laissé un très bon souvenir ?","Tu préfères une soirée improvisée ou un programme bien préparé ?","Quel film, livre ou morceau de musique te ressemble un peu ?","Quelle qualité apprécies-tu le plus chez les gens ?","À quoi ressemble pour toi un dimanche parfait ?","Quel sujet pourrait te faire parler pendant des heures ?","Quelle activité aimerais-tu essayer à deux pour la première fois ?","Qu’est-ce qui te fait rire à coup sûr ?","Tu es plutôt nature, ville, mer ou montagne ?"];
+function nextStarter(){let q=document.getElementById("starter-question"),current=q.textContent,index=Math.floor(Math.random()*elanStarters.length),tries=0;while(elanStarters[index]===current&&tries++<8)index=Math.floor(Math.random()*elanStarters.length);q.textContent=elanStarters[index];document.getElementById("starter-feedback").textContent="Nouvelle idée de conversation 💜";}
+function copyStarter(){let text=document.getElementById("starter-question").textContent,feedback=document.getElementById("starter-feedback");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>feedback.textContent="Question copiée !").catch(()=>feedback.textContent="Sélectionnez la question pour la copier.");}else feedback.textContent="Sélectionnez la question pour la copier.";}
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer onerror="window.elanTurnstileError()"></script>
 <!-- Supabase JS: authentification et profils -->
