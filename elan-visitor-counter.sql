@@ -1,5 +1,5 @@
 -- Compteurs publics Élan + création automatique des profils
--- Compatible avec la table public.profiles existante (id UUID, pseudo/age facultatifs).
+-- Compatible avec la table public.profiles du fichier supabase-setup.sql.
 
 create table if not exists public.elan_site_stats (
   id integer primary key check (id = 1),
@@ -44,17 +44,43 @@ $$;
 revoke all on function public.elan_member_count() from public;
 grant execute on function public.elan_member_count() to anon, authenticated;
 
--- À chaque inscription Auth, créer la fiche membre automatiquement.
+-- À chaque inscription Auth, créer une fiche conforme au schéma réel profiles
+-- (pseudo et age sont NOT NULL dans supabase-setup.sql).
 create or replace function public.elan_create_profile_for_new_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  profile_pseudo text;
+  profile_age integer;
+  profile_city text;
 begin
-  insert into public.profiles (id)
-  values (new.id)
-  on conflict (id) do nothing;
+  profile_pseudo := new.raw_user_meta_data ->> 'pseudo';
+  if profile_pseudo is null or profile_pseudo !~ '^[A-Za-z0-9_.-]{3,20}$' then
+    profile_pseudo := 'membre_' || left(replace(new.id::text, '-', ''), 8);
+  end if;
+
+  profile_age := case
+    when (new.raw_user_meta_data ->> 'age') ~ '^[0-9]{1,2}$'
+      and (new.raw_user_meta_data ->> 'age')::integer between 18 and 99
+    then (new.raw_user_meta_data ->> 'age')::integer
+    else 18
+  end;
+
+  profile_city := left(coalesce(new.raw_user_meta_data ->> 'city', ''), 120);
+
+  begin
+    insert into public.profiles (id, pseudo, age, city)
+    values (new.id, profile_pseudo, profile_age, profile_city)
+    on conflict (id) do nothing;
+  exception when unique_violation then
+    -- Pseudo déjà utilisé : profil provisoire unique, modifiable ensuite.
+    insert into public.profiles (id, pseudo, age, city)
+    values (new.id, 'membre_' || left(replace(new.id::text, '-', ''), 8), profile_age, profile_city)
+    on conflict (id) do nothing;
+  end;
   return new;
 end;
 $$;
@@ -64,9 +90,12 @@ create trigger elan_auth_user_profile
 after insert on auth.users
 for each row execute function public.elan_create_profile_for_new_user();
 
--- Rattrapage des comptes Auth déjà créés sans fiche (dont le compte actuel).
-insert into public.profiles (id)
-select u.id
+-- Rattrapage des comptes Auth déjà créés sans fiche.
+insert into public.profiles (id, pseudo, age, city)
+select u.id,
+       'membre_' || left(replace(u.id::text, '-', ''), 8),
+       18,
+       ''
 from auth.users u
 left join public.profiles p on p.id = u.id
 where p.id is null
