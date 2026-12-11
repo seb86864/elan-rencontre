@@ -206,7 +206,7 @@ function updateAuthForm(){
  document.getElementById("reset-password-button").classList.remove("hidden");
  document.getElementById("auth-message").textContent="";
 }
-async function resetPassword(){const msg=document.getElementById("auth-message");const email=document.getElementById("auth-email").value.trim();const captchaToken=document.querySelector("[name=cf-turnstile-response]")?.value;if(!email){msg.textContent="Saisissez votre adresse e-mail dans le champ Email.";return}if(!captchaToken){msg.textContent="Validez la protection anti-robot avant de demander la réinitialisation.";return}try{if(!supabase)throw new Error("Configuration Supabase manquante.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin,captchaToken});if(error)throw error;msg.textContent="Si cette adresse est associée à un compte, un e-mail de réinitialisation vient d’être envoyé. Vérifiez aussi vos courriers indésirables."}catch(e){msg.textContent=e.message||"Impossible de demander la réinitialisation."}finally{if(window.turnstile)window.turnstile.reset()}}
+async function resetPassword(){const msg=document.getElementById("auth-message");const email=document.getElementById("auth-email").value.trim();const captchaToken=document.querySelector("[name=cf-turnstile-response]")?.value;if(!email){msg.textContent="Saisissez votre adresse e-mail dans le champ Email.";return}if(!captchaToken){msg.textContent="Le captcha ne s’est pas chargé. La demande est tentée ; une protection imposée côté Supabase peut encore la refuser."; }try{if(!supabase)throw new Error("Configuration Supabase manquante.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin,captchaToken});if(error)throw error;msg.textContent="Si cette adresse est associée à un compte, un e-mail de réinitialisation vient d’être envoyé. Vérifiez aussi vos courriers indésirables."}catch(e){msg.textContent=e.message||"Impossible de demander la réinitialisation."}finally{if(window.turnstile)window.turnstile.reset()}}
 async function ensureProfile(user){
  const meta=user.user_metadata||{};
  if(!meta.pseudo||!meta.age) return;
@@ -373,7 +373,7 @@ document.getElementById("auth-form").addEventListener("submit",async function(e)
  e.preventDefault();const msg=document.getElementById("auth-message"),button=document.getElementById("auth-submit");
  const email=document.getElementById("auth-email").value.trim(),password=document.getElementById("auth-password").value;
  const captchaToken=document.querySelector("[name=cf-turnstile-response]")?.value;
- if(!captchaToken){msg.textContent="Veuillez valider la protection anti-robot, puis réessayez.";return;}
+ if(!captchaToken){msg.textContent="La protection anti-robot ne s’est pas chargée. La tentative va être envoyée ; si Supabase impose le captcha côté serveur, il faudra réactiver Turnstile."; }
  button.disabled=true;msg.textContent="Traitement en cours…";
  try{
   if(!supabase)throw new Error(supabaseReady?"Le service de connexion n’a pas pu se charger. Vérifiez votre connexion Internet ou réessayez dans quelques instants.":"La configuration Supabase n’est pas encore renseignée dans le code du site.");
